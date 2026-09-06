@@ -1,4 +1,4 @@
-﻿using Elastic.Clients.Elasticsearch;
+using Elastic.Clients.Elasticsearch;
 using Elastic.Clients.Elasticsearch.Core.Bulk;
 using Elastic.Clients.Elasticsearch.Mapping;
 using Microsoft.Extensions.Logging;
@@ -37,7 +37,7 @@ public class BookIndexRepository(
                     // accented names normalise.
                     //
                     // Adding a market in another language later means defining
-                    // its analyzer plus a matching sub-field on Name â€” a
+                    // its analyzer plus a matching sub-field on Name — a
                     // mapping change, and therefore a reindex.
                     .Analyzers(an => an
                         .Custom("english_book", ca => ca
@@ -45,7 +45,7 @@ public class BookIndexRepository(
                             .CharFilter(["apostrophe_cf"])
                             .Filter(["lowercase", "english_stop_f", "english_possessive_f", "english_stemmer_f", "asciifolding"])))
                     .CharFilters(cf => cf
-                        .Mapping("apostrophe_cf", mp => mp.Mappings(["'=>", "â€™=>"])))
+                        .Mapping("apostrophe_cf", mp => mp.Mappings(["'=>", "’=>"])))
                     .TokenFilters(tf => tf
                         .Stop("english_stop_f", st => st.Stopwords(["_english_"]))
                         .Stemmer("english_possessive_f", stm => stm.Language("possessive_english"))
@@ -87,7 +87,7 @@ public class BookIndexRepository(
                     .IntegerNumber(f => f.PageCount!)
 
                     // Stored for rendering only. index:false keeps it out of
-                    // the inverted index â€” nobody searches by image URL.
+                    // the inverted index — nobody searches by image URL.
                     .Keyword(f => f.ImageUrl, k => k.Index(false))
                     .Keyword(f => f.Slug, k => k.Index(false))
 
@@ -96,7 +96,7 @@ public class BookIndexRepository(
                     .Keyword(f => f.Currency)
 
                     // scaled_float with factor 100 stores 2-decimal currency as an integer
-                    // internally â€” exact for 2dp amounts and cheaper than double.
+                    // internally — exact for 2dp amounts and cheaper than double.
                     .ScaledFloatNumber(f => f.MinPrice!, sf => sf.ScalingFactor(100))
                     .ScaledFloatNumber(f => f.PriceChange!, sf => sf.ScalingFactor(100))
                     .Date(f => f.PriceUpdatedAt!)
@@ -172,7 +172,7 @@ public class BookIndexRepository(
             updates.Count, IndexName);
 
         // Partial update: only the price fields are sent, so the metadata sync path's
-        // title/brand/category values are preserved. No upsert â€” a price for a product
+        // title/brand/category values are preserved. No upsert — a price for a product
         // with no indexed metadata is skipped rather than creating an unsearchable
         // price-only document.
         var ops = new BulkOperationsCollection();

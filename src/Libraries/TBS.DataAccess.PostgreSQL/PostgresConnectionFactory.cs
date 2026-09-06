@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 using Npgsql;
 
 namespace TBS.DataAccess.PostgreSQL;
@@ -17,7 +17,7 @@ public class PostgresConnectionFactory
 
     /// <summary>
     /// Opens a high-performance PostgreSQL COPY binary importer.
-    /// Use for bulk inserts â€” orders of magnitude faster than individual INSERT statements.
+    /// Use for bulk inserts — orders of magnitude faster than individual INSERT statements.
     /// Example copyCommand: "COPY merchant_products (id, name, price) FROM STDIN (FORMAT BINARY)"
     /// </summary>
     public async Task<NpgsqlBinaryImporter> BeginBinaryImportAsync(

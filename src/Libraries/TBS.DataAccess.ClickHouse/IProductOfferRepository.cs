@@ -1,4 +1,4 @@
-﻿namespace TBS.DataAccess.ClickHouse;
+namespace TBS.DataAccess.ClickHouse;
 
 /// <summary>A merchant's current offer on a product, for the product page.</summary>
 /// <param name="MerchantId">Merchant offering the book.</param>
@@ -6,7 +6,7 @@
 /// <param name="MerchantUrl">Destination URL from the feed.</param>
 /// <param name="Price">Latest recorded price.</param>
 /// <param name="Currency">
-/// ISO 4217 code as recorded. Empty when the feed did not state one â€” callers
+/// ISO 4217 code as recorded. Empty when the feed did not state one — callers
 /// must treat that as unknown rather than guessing, because rendering an
 /// unpriced-in-unknown-currency offer as though it were local currency is a
 /// silent, plausible-looking error.

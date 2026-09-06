@@ -1,11 +1,11 @@
-﻿using TBS.DataModel.Models.Product;
+using TBS.DataModel.Models.Product;
 using TBS.DataModel.Settings;
 
 namespace TBS.DataModel.Models;
 
 /// <summary>
 /// The outcome of one correlation algorithm for a single listing.
-/// Type = null means the algorithm could not resolve this listing â€” it will be passed
+/// Type = null means the algorithm could not resolve this listing — it will be passed
 /// to the next algorithm in the pipeline.
 /// </summary>
 public record CorrelationDecision(

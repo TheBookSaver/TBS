@@ -1,4 +1,4 @@
-﻿namespace TBS.DataModel.Models.Product;
+namespace TBS.DataModel.Models.Product;
 
 /// <summary>
 /// A promoted merchant product listing, persisted in PostgreSQL. Written by TBS.Services.LakeProcessor after
@@ -93,6 +93,6 @@ public enum CorrelationStatus : short
     /// <summary>Attached to a CoreProductCandidate (see CandidateCoreProductId), awaiting promotion.</summary>
     PendingCandidate   = 4,
 
-    /// <summary>Ambiguous match â€” held for operator review. Will not be re-processed automatically.</summary>
+    /// <summary>Ambiguous match — held for operator review. Will not be re-processed automatically.</summary>
     Queued             = 5,
 }

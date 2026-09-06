@@ -1,4 +1,4 @@
-﻿using Elastic.Clients.Elasticsearch;
+using Elastic.Clients.Elasticsearch;
 using Elastic.Clients.Elasticsearch.Aggregations;
 using Elastic.Clients.Elasticsearch.Core.Search;
 using Elastic.Clients.Elasticsearch.QueryDsl;
@@ -212,8 +212,8 @@ public class BookSearchRepository(
 
         if (query.MinPrice is not null || query.MaxPrice is not null)
         {
-            // Bounds apply to the cheapest offer, so "under Â£10" means the book
-            // can actually be had for under Â£10 â€” not that some merchant
+            // Bounds apply to the cheapest offer, so "under £10" means the book
+            // can actually be had for under £10 — not that some merchant
             // happens to list it that low among dearer ones.
             filters.Add(new NumberRangeQuery(Infer.Field<BookDocument>(f => f.MinPrice!))
             {
@@ -264,7 +264,7 @@ public class BookSearchRepository(
             default:
                 // With no query text every document scores identically, so
                 // _score would leave the order down to internal segment layout
-                // and shuffle between requests â€” including between page 1 and
+                // and shuffle between requests — including between page 1 and
                 // page 2, which duplicates and drops results. Browse falls back
                 // to a stable, meaningful order instead.
                 if (hasText)

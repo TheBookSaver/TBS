@@ -1,4 +1,4 @@
-﻿namespace TBS.DataAccess.Elastic;
+namespace TBS.DataAccess.Elastic;
 
 /// <summary>Sort orders supported by the book search.</summary>
 public enum BookSearchSort
@@ -34,7 +34,7 @@ public sealed record BookSearchQuery
     public string? Format { get; init; }
     public string? Language { get; init; }
 
-    /// <summary>Bounds applied to the cheapest offer, matching what "under Â£10" means to a user.</summary>
+    /// <summary>Bounds applied to the cheapest offer, matching what "under £10" means to a user.</summary>
     public decimal? MinPrice { get; init; }
     public decimal? MaxPrice { get; init; }
 
@@ -94,7 +94,7 @@ public interface IBookSearchRepository
     /// Elasticsearch refuses offsets past index.max_result_window (10,000 by
     /// default), and even below that deep offsets get progressively more
     /// expensive. Slicing by id range instead keeps every page a cheap,
-    /// bounded range scan on the primary key, and â€” unlike a cursor â€” makes
+    /// bounded range scan on the primary key, and — unlike a cursor — makes
     /// each sitemap page URL stable and independently regenerable, which is
     /// what a sitemap index needs.
     /// </summary>

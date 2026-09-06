@@ -1,6 +1,8 @@
-﻿using TBS.DataModel.Models;
+using TBS.DataModel.Models;
+using TBS.Workers;
 using ClickHouse.Client.ADO;
 using ClickHouse.Client.Copy;
+using ClickHouse.Client.Utility;
 using Microsoft.Extensions.Logging;
 
 namespace TBS.DataAccess.ClickHouse;
@@ -44,18 +46,18 @@ public class PriceEntryRepository(
         logger.LogInformation("Inserted {Count} price entries into thebooksaver_rt.price_entries", entries.Count);
     }
 
-    public async Task<IReadOnlyList<ProductMinPrice>> GetMinPricesChangedAfterAsync(
-        DateTime after, int afterId = 0, int limit = 2000, CancellationToken ct = default)
+    public async Task<WatermarkPage<ProductMinPrice>> GetMinPricesChangedAfterAsync(
+        Watermark cursor, int batchSize = 2000, CancellationToken ct = default)
     {
-        var afterUtc = after.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss.fff");
-
         // The inner SELECT narrows to products that saw a new observation, then the outer
-        // aggregate recomputes the true minimum across *all* their offers â€” the cheapest
+        // aggregate recomputes the true minimum across *all* their offers — the cheapest
         // price can change because another merchant's older offer is now lowest.
         //
         // Keyset pagination on (recorded_at, id) rather than OFFSET, so paging stays
         // correct and cheap as the table grows.
-        var sql = $"""
+        // Not an interpolated string: the {name:Type} placeholders are ClickHouse
+        // parameter syntax and must reach the server literally.
+        const string sql = """
             SELECT
                 toInt32(core_product_id) AS id,
                 min(price)               AS min_price,
@@ -65,13 +67,13 @@ public class PriceEntryRepository(
               AND core_product_id IN (
                     SELECT DISTINCT core_product_id
                     FROM thebooksaver_rt.price_entries
-                    WHERE recorded_at > toDateTime64('{afterUtc}', 3)
+                    WHERE recorded_at > {ts:DateTime64(3)}
                   )
             GROUP BY core_product_id
-            HAVING (recorded_at >  toDateTime64('{afterUtc}', 3))
-                OR (recorded_at =  toDateTime64('{afterUtc}', 3) AND id > {afterId})
+            HAVING (recorded_at >  {ts:DateTime64(3)})
+                OR (recorded_at =  {ts:DateTime64(3)} AND id > {afterId:Int32})
             ORDER BY recorded_at ASC, id ASC
-            LIMIT {limit}
+            LIMIT {batchSize:UInt32}
             """;
 
         await using var connection = connectionFactory.CreateConnection();
@@ -79,21 +81,29 @@ public class PriceEntryRepository(
 
         using var command = connection.CreateCommand();
         command.CommandText = sql;
+        command.AddParameter("ts", cursor.Timestamp);
+        command.AddParameter("afterId", (int)cursor.AfterId);
+        command.AddParameter("batchSize", batchSize);
 
         var results = new List<ProductMinPrice>();
+        var next = cursor;
+
         await using var reader = await command.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
         {
-            results.Add(new ProductMinPrice
+            var row = new ProductMinPrice
             {
                 Id         = reader.GetInt32(0),
                 MinPrice   = reader.GetDecimal(1),
                 // ClickHouse DateTime64 comes back as unspecified-kind; tag it UTC so
                 // watermark comparisons downstream are unambiguous.
                 RecordedAt = DateTime.SpecifyKind(reader.GetDateTime(2), DateTimeKind.Utc),
-            });
+            };
+
+            results.Add(row);
+            next = next.Advance(row.RecordedAt, row.Id);
         }
 
-        return results;
+        return new WatermarkPage<ProductMinPrice>(results, next);
     }
 }

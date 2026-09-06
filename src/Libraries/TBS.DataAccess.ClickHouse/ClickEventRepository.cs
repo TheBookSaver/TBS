@@ -1,5 +1,6 @@
 ﻿using TBS.DataModel.Models;
 using ClickHouse.Client.Copy;
+using ClickHouse.Client.Utility;
 using Microsoft.Extensions.Logging;
 
 namespace TBS.DataAccess.ClickHouse;
@@ -57,11 +58,14 @@ public class ClickEventRepository(
     {
         // Most recent snapshot for this product/merchant pair. The ORDER BY key on
         // price_entries is (core_product_id, merchant_id, ...), so this is a point lookup.
-        var sql = $"""
+        //
+        // Not an interpolated string: the {name:Type} placeholders are ClickHouse
+        // parameter syntax and must reach the server literally.
+        const string sql = """
             SELECT external_id, merchant_url, price, currency
             FROM   thebooksaver_rt.price_entries
-            WHERE  core_product_id = {coreProductId}
-              AND  merchant_id     = {merchantId}
+            WHERE  core_product_id = {coreProductId:Int64}
+              AND  merchant_id     = {merchantId:Int32}
             ORDER  BY recorded_at DESC
             LIMIT  1
             """;
@@ -71,6 +75,8 @@ public class ClickEventRepository(
 
         using var command = connection.CreateCommand();
         command.CommandText = sql;
+        command.AddParameter("coreProductId", coreProductId);
+        command.AddParameter("merchantId", merchantId);
 
         await using var reader = await command.ExecuteReaderAsync(ct);
         if (!await reader.ReadAsync(ct))

@@ -1,4 +1,4 @@
-﻿# `merchant_products` ClickHouse table (reference DDL)
+# `merchant_products` ClickHouse table (reference DDL)
 
 > **Note:** This is documentation only, not an executable `.sql` project file. It was previously
 > `Schema/merchant_products.sql`, but Visual Studio's T-SQL language service tried to validate it
@@ -14,7 +14,7 @@ needed, until a proper migration mechanism is introduced.
 
 Column set mirrors `TBS.DataModel.Models.Product.MerchantProduct` and is derived from the Google
 Merchant Center product feed specification. Author/Publisher/Translator/Editor are intentionally
-**not** flat columns here â€” Google's schema has no dedicated fields for them, so they are
+**not** flat columns here — Google's schema has no dedicated fields for them, so they are
 preserved raw in `product_detail_json` and extracted later by the correlation/enrichment pipeline
 into the core `products` + `product_contributors` + `contributor_roles` tables.
 

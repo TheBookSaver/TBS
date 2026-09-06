@@ -58,7 +58,7 @@ public class PromotionRuleRepository(
 
     public async Task<List<PromotionRule>> GetByMerchantIdAsync(int merchantId, CancellationToken ct = default)
     {
-        var sql = $"""
+        const string sql = """
             SELECT r.id, r.name, r.kind, r.include, r.text_value, r.numeric_value, r.is_active, r.created_at, r.updated_at
             FROM   promotion_rules r
             JOIN   promotion_rule_merchant_assignments a ON a.promotion_rule_id = r.id
@@ -74,7 +74,7 @@ public class PromotionRuleRepository(
 
     public async Task<List<PromotionRule>> GetByMerchantFeedIdAsync(int merchantFeedId, CancellationToken ct = default)
     {
-        var sql = $"""
+        const string sql = """
             SELECT r.id, r.name, r.kind, r.include, r.text_value, r.numeric_value, r.is_active, r.created_at, r.updated_at
             FROM   promotion_rules r
             JOIN   promotion_rule_merchant_feed_assignments a ON a.promotion_rule_id = r.id

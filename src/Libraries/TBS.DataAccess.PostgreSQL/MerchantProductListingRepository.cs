@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using TBS.DataModel.Models.Product;
 using Dapper;
 using Microsoft.Extensions.Configuration;
@@ -109,7 +109,7 @@ public class MerchantProductListingRepository(
                                                    || COALESCE(EXCLUDED.product_detail_json, '{}'::jsonb),
                     -- Recomputed every cycle by the filter/ranking pipeline
                     sell_rank                = EXCLUDED.sell_rank,
-                    -- Stamp-once: existing value wins â€” first-seen seller is permanently preserved
+                    -- Stamp-once: existing value wins — first-seen seller is permanently preserved
                     seller_name              = COALESCE(merchant_products.seller_name,  EXCLUDED.seller_name),
                     seller_price             = COALESCE(merchant_products.seller_price, EXCLUDED.seller_price),
                     last_seen_at             = EXCLUDED.last_seen_at,

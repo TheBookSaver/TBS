@@ -1,4 +1,4 @@
-﻿namespace TBS.DataAccess.Elastic;
+namespace TBS.DataAccess.Elastic;
 
 /// <summary>
 /// Elasticsearch document for a CoreProduct in the "books" index.
@@ -13,7 +13,7 @@ public class BookDocument
     public string Category    { get; set; } = string.Empty;
     public string ProductType { get; set; } = string.Empty;
 
-    // â”€â”€ Bibliographic metadata â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Bibliographic metadata ───────────────────────────────────────────────
     //
     // Added for the public website. All are optional: the correlation pipeline
     // fills them opportunistically from merchant feeds, which are inconsistent,
@@ -94,12 +94,12 @@ public class BookDocument
     public string Currency { get; set; } = string.Empty;
 
 
-    // â”€â”€ Price metadata â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Price metadata ───────────────────────────────────────────────────────────
     //
     // These exist purely to make price a *sortable and filterable* dimension inside
     // Elasticsearch. They are NOT the authoritative price: the product detail page
     // reads live offers from ClickHouse B. Treating them as sort/filter metadata is
-    // what makes eventual consistency acceptable here â€” a briefly stale sort key is
+    // what makes eventual consistency acceptable here — a briefly stale sort key is
     // harmless, whereas a briefly stale displayed price would not be.
     //
     // Keeping only the *minimum* (rather than every merchant offer) is deliberate:
@@ -120,7 +120,7 @@ public class BookDocument
     /// Computed against the *last written* value rather than the previously observed
     /// one, so repeated small movements cannot accumulate into unbounded drift.
     ///
-    /// Note this is relative to the previous write, not a fixed time window â€” it
+    /// Note this is relative to the previous write, not a fixed time window — it
     /// supports a "price dropped" badge, but not a "cheapest in 30 days" claim.
     /// That requires the full history in ClickHouse B.
     /// </summary>

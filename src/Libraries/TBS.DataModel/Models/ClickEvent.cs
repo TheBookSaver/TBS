@@ -1,4 +1,4 @@
-﻿namespace TBS.DataModel.Models;
+namespace TBS.DataModel.Models;
 
 /// <summary>
 /// One outbound click from a product page to a merchant, written to ClickHouse B
@@ -17,7 +17,7 @@ public class ClickEvent
     public int      MerchantId    { get; set; }
     public string   ExternalId    { get; set; } = string.Empty;
 
-    /// <summary>Price displayed to the user at click time â€” the evidence in a conversion dispute.</summary>
+    /// <summary>Price displayed to the user at click time — the evidence in a conversion dispute.</summary>
     public decimal  PriceShown    { get; set; }
     public string   Currency      { get; set; } = "GBP";
 

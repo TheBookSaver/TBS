@@ -1,4 +1,4 @@
-﻿using TBS.DataModel.Models;
+using TBS.DataModel.Models;
 
 namespace TBS.DataAccess.PostgreSQL
 {
@@ -8,7 +8,7 @@ namespace TBS.DataAccess.PostgreSQL
         Task<CoreProduct?> GetByBarcodeAsync(string barcode, CancellationToken ct = default);
 
         /// <summary>
-        /// Batch lookup: returns a dictionary of barcode â†’ CoreProduct for all matching barcodes.
+        /// Batch lookup: returns a dictionary of barcode → CoreProduct for all matching barcodes.
         /// Missing barcodes are simply absent from the result. Used by BarcodeExactAlgorithm.
         /// </summary>
         Task<IReadOnlyDictionary<string, CoreProduct>> GetByBarcodesAsync(

@@ -1,4 +1,4 @@
-﻿using TBS.DataModel.Models;
+using TBS.DataModel.Models;
 
 namespace TBS.DataAccess.ClickHouse
 {
@@ -8,19 +8,20 @@ namespace TBS.DataAccess.ClickHouse
 
         /// <summary>
         /// Returns the current cheapest offer for every CoreProduct that saw a price
-        /// observation strictly after <paramref name="after"/>.
+        /// observation strictly after <paramref name="cursor"/>.
         ///
         /// Only products whose prices actually moved are returned, so the Elasticsearch
         /// price sync touches the minimum number of documents. Note the aggregate is over
-        /// *all* offers for those products, not just the new observations â€” the cheapest
+        /// *all* offers for those products, not just the new observations: the cheapest
         /// price can change because a different merchant's older offer is now the lowest.
         ///
-        /// Ordered by (recorded_at, id) so the caller can page with a keyset cursor.
+        /// Keyset-paged on (recorded_at, id). This query was already correct in the legacy
+        /// solution; it now returns the cursor alongside the page so the caller cannot
+        /// derive the next position from the wrong column.
         /// </summary>
-        /// <param name="after">Exclusive lower bound on <c>recorded_at</c>.</param>
-        /// <param name="afterId">Keyset tiebreaker for rows sharing the same timestamp.</param>
-        /// <param name="limit">Maximum rows to return.</param>
-        Task<IReadOnlyList<ProductMinPrice>> GetMinPricesChangedAfterAsync(
-            DateTime after, int afterId = 0, int limit = 2000, CancellationToken ct = default);
+        /// <param name="cursor">Exclusive keyset position to read after.</param>
+        /// <param name="batchSize">Maximum rows to return.</param>
+        Task<TBS.Workers.WatermarkPage<ProductMinPrice>> GetMinPricesChangedAfterAsync(
+            TBS.Workers.Watermark cursor, int batchSize = 2000, CancellationToken ct = default);
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace TBS.DataModel.Models.Rules;
+namespace TBS.DataModel.Models.Rules;
 
 /// <summary>
 /// The kind of condition a <see cref="PromotionRule"/> evaluates against a raw ClickHouse
@@ -37,13 +37,13 @@ public enum RuleKind
 
     /// <summary>
     /// Product's Condition must (or must not) equal TextValue (e.g. "new", "used", "refurbished").
-    /// Null/empty condition passes this rule â€” only explicit non-matching values are rejected.
+    /// Null/empty condition passes this rule — only explicit non-matching values are rejected.
     /// </summary>
     AllowedCondition,
 
     /// <summary>
     /// Product's Availability must (or must not) equal TextValue (e.g. "in stock", "out of stock").
-    /// Null/empty availability passes this rule â€” only explicit non-matching values are rejected.
+    /// Null/empty availability passes this rule — only explicit non-matching values are rejected.
     /// Enable with caution: only if the feed reliably populates this field.
     /// </summary>
     AllowedAvailability,

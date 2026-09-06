@@ -1,4 +1,4 @@
-﻿using TBS.DataModel.Models;
+using TBS.DataModel.Models;
 
 namespace TBS.DataAccess.ClickHouse;
 
@@ -18,7 +18,7 @@ public readonly record struct MerchantOffer(
 public interface IClickEventRepository
 {
     /// <summary>
-    /// Records an outbound click. Callers should not await this on the request path â€”
+    /// Records an outbound click. Callers should not await this on the request path —
     /// a lost click log is far cheaper than a delayed or failed redirect.
     /// </summary>
     Task InsertAsync(ClickEvent clickEvent, CancellationToken ct = default);

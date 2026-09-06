@@ -1,4 +1,4 @@
-﻿using TBS.DataModel.Models;
+using TBS.DataModel.Models;
 using Dapper;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -85,7 +85,7 @@ public class CoreProductRepository(
             return newId.Value;
         }
 
-        // Concurrent insert won the race for this barcode â€” use the existing CoreProduct.
+        // Concurrent insert won the race for this barcode — use the existing CoreProduct.
         var existingId = await conn.QuerySingleAsync<int>(
             "SELECT id FROM core_products WHERE barcode = @Barcode",
             new { product.Barcode });
