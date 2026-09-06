@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+	<File Path="Directory.Build.props" />
+	<File Path="Directory.Packages.props" />
+	<File Path=".gitignore" />
+  </Folder>
+	<Folder Name="/docs/">
+		<File Path="docs/audit-findings.md" />
+		<File Path="docs/naming-conventions.md" />
+	</Folder>
+	<!--
+		Naming convention: TBS.[Area].[Component]. The solution file itself is
+		the single deliberate exception to the fully-qualified naming rule; it
+		is named TBS.slnx to match the repository name.
+		See docs/naming-conventions.md.
+
+		Projects are added to the folders below as each is ported, bottom-up
+		through the dependency graph:
+			Common, DataModel, then Foundation (ServiceDefaults/Workers),
+			then DataAccess, FeedEngine, Services, Web, UI.
+		Test projects live under tests/ mirroring the src/ layout.
+	-->
+</Solution>

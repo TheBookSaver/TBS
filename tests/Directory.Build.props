@@ -1,0 +1,51 @@
+<Project>
+	<!--
+		Applies to every project under tests/. Imports the solution-root props
+		first, then layers test-specific settings on top.
+
+		The tests/ tree mirrors src/ exactly, with a .Tests suffix: the tests for
+		src/Libraries/TBS.FeedEngine live in tests/Libraries/TBS.FeedEngine.Tests.
+	-->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+	<TargetFramework>$(TbsTargetFramework)</TargetFramework>
+	<IsPackable>false</IsPackable>
+	<IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <!--
+	Test projects legitimately do things production code should not: assert on
+	nulls, leave results unobserved, use underscores in method names. Suppress
+	only that narrow set rather than turning off TreatWarningsAsErrors, so a
+	real warning in test code still fails the build.
+	  xUnit1013 - public method not marked as a test
+	  CA1707    - identifiers should not contain underscores
+	  CS1591    - missing XML comment
+  -->
+  <PropertyGroup>
+	<NoWarn>$(NoWarn);xUnit1013;CA1707;CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- Every test project gets the same harness. No per-project drift. -->
+  <ItemGroup>
+	<PackageReference Include="Microsoft.NET.Test.Sdk" />
+	<PackageReference Include="NSubstitute" />
+	<PackageReference Include="Shouldly" />
+	<PackageReference Include="xunit" />
+	<PackageReference Include="xunit.runner.visualstudio">
+	  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+	  <PrivateAssets>all</PrivateAssets>
+	</PackageReference>
+	<PackageReference Include="coverlet.collector">
+	  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+	  <PrivateAssets>all</PrivateAssets>
+	</PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+	<Using Include="Xunit" />
+	<Using Include="Shouldly" />
+	<Using Include="NSubstitute" />
+  </ItemGroup>
+</Project>

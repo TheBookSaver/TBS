@@ -1,0 +1,136 @@
+# Naming Conventions
+
+Decided before the rebuild began. These rules apply to every project ported into this
+solution. See `audit-findings.md` for the analysis of the legacy `BookHawk` solution that
+these conventions replace.
+
+---
+
+## 1. The two name spaces: code vs. brand
+
+This is the most important rule, because getting it wrong is customer-visible.
+
+| Context | Form | Examples |
+|---|---|---|
+| **Code** — namespaces, assemblies, project files, DI keys, log categories | `TBS` | `TBS.DataAccess.PostgreSQL`, `TBS.Services.CoreApi` |
+| **Infrastructure** — databases, containers, users, topics, metric labels | `thebooksaver` / `tbs` | `thebooksaver_rt`, `tbs-postgres`, user `tbs` |
+| **Brand** — page titles, emails, transactional copy, domain, anything a user reads | `The Book Saver` | "Welcome to The Book Saver", `thebooksaver.com` |
+
+`TBS` must **never** appear in user-facing output. If it shows up in a page title or an
+email, that is a bug.
+
+---
+
+## 2. Project and namespace naming
+
+Pattern: `TBS.<Area>.<Component>`, with `<Area>` omitted for foundational libraries that
+everything depends on.
+
+Assembly name, root namespace, and project file name are always identical. This is enforced
+centrally in `Directory.Build.props` via `$(MSBuildProjectName)` rather than being declared
+per project, so it cannot drift.
+
+### Casing
+
+`TBS` is written all-caps.
+
+This is a **deliberate deviation** from the .NET Framework Design Guidelines, which
+PascalCase acronyms of three or more letters (`Xml`, `Html`, `Uri`) and reserve all-caps for
+two-letter ones (`IO`, `DB`). The conforming form would be `Tbs.Common`. All-caps was chosen
+for consistency with the repository and solution name, and because `Tbs` reads poorly.
+
+The deviation is confined to the `TBS` prefix itself. Everywhere else the guidelines apply
+normally: `TBS.DataAccess.PostgreSQL`, not `TBS.DataAccess.POSTGRESQL`.
+
+### The one exception
+
+The solution file is named **`TBS.slnx`**, not `TBS.Solution.slnx` or similar, to match the
+repository name. This is the single deliberate exception to the fully-qualified naming rule
+and is not a precedent for anything else.
+
+---
+
+## 3. Folder layout
+
+```
+src/
+  Common/        TBS.Common, TBS.Common.Http
+  Foundation/    TBS.ServiceDefaults, TBS.Workers
+  Libraries/     TBS.DataModel, TBS.FeedEngine,
+				 TBS.DataAccess.{PostgreSQL,ClickHouse,Elastic}
+  Services/      TBS.Services.{MerchantFeed,LakeProcessor,PriceCollector,
+								Correlation,CorrelationSync,ElasticSync,CoreApi}
+  Tools/         TBS.Tools.Migrator
+  Web/           TBS.Web.{Contracts,DataAccess,Identity,Api,Migrations}
+  UI/            TBS.Monitor, TBS.Admin
+tests/           mirrors src/ exactly, .Tests suffix
+docs/
+```
+
+Two changes from the legacy layout, both agreed before porting:
+
+- **`BHWeb/` becomes `src/Web/`.** The prefix was redundant once the namespace carries it.
+- **`src/Foundation/` is new.** `TBS.ServiceDefaults` and `TBS.Workers` are the shared base
+  that every service builds on. Keeping them visually distinct from ordinary libraries makes
+  the dependency direction obvious.
+
+`tests/` mirrors `src/` exactly, including the area folder: tests for
+`src/Libraries/TBS.FeedEngine` live in `tests/Libraries/TBS.FeedEngine.Tests`.
+
+---
+
+## 4. Legacy name mapping
+
+Full mapping from the old solution, for reference when porting.
+
+| Legacy | New |
+|---|---|
+| `BHCommon` | `TBS.Common` |
+| `BHCommon.Http` | `TBS.Common.Http` |
+| `BHDataModel` | `TBS.DataModel` |
+| `BHFeedEngine` | `TBS.FeedEngine` |
+| `BHDataAccess.PostgreSQL` | `TBS.DataAccess.PostgreSQL` |
+| `BHDataAccess.ClickHouse` | `TBS.DataAccess.ClickHouse` |
+| `BHDataAccess.Elastic` | `TBS.DataAccess.Elastic` |
+| `BHMerchantFeed` | `TBS.Services.MerchantFeed` |
+| `BHLakeProcessor` | `TBS.Services.LakeProcessor` |
+| `BHPriceCollector` | `TBS.Services.PriceCollector` |
+| `BHCorrelation` | `TBS.Services.Correlation` |
+| `BHCorrelationSync` | `TBS.Services.CorrelationSync` |
+| `BHElasticSync` | `TBS.Services.ElasticSync` |
+| `BHCoreApi` | `TBS.Services.CoreApi` |
+| `BHMigrator` | `TBS.Tools.Migrator` |
+| `BHWeb.Contracts` | `TBS.Web.Contracts` |
+| `BHWeb.DataAccess` | `TBS.Web.DataAccess` |
+| `BHWeb.Identity` | `TBS.Web.Identity` |
+| `BHWeb.Api` | `TBS.Web.Api` |
+| `BHWeb.Migrations` | `TBS.Web.Migrations` |
+| `BHCoreAdmin` | `TBS.Admin` |
+| `BHMonitor` | `TBS.Monitor` |
+| *(new)* | `TBS.ServiceDefaults` |
+| *(new)* | `TBS.Workers` |
+
+`BHCoreApi` is renamed to `TBS.Services.CoreApi` rather than `TBS.CoreApi` because it is a
+service, not a library, and the legacy name obscured that. "Core" refers to core *products*,
+not to a core framework layer.
+
+---
+
+## 5. Infrastructure naming
+
+| Legacy | New |
+|---|---|
+| `bookhawk` (ClickHouse A, Postgres) | `thebooksaver` |
+| `bookhawk_rt` (ClickHouse B) | `thebooksaver_rt` |
+| `bookhawk_web` | `thebooksaver_web` |
+| `bookhawk_users` | `thebooksaver_users` |
+| Postgres user `bh` | `tbs` |
+| Postgres user `bookhawk_web` | `tbsweb` |
+| Containers `bookhawk-*` | `tbs-*` |
+| Prometheus label `cluster: bookhawk` | `cluster: thebooksaver` |
+| Kafka topic `bh.correlation-done` | `tbs.correlation-done` |
+| Watermark keys `BHPriceCollector`, `BHElasticSync.Prices`, ... | `TBS.Services.PriceCollector`, ... |
+
+Watermark keys are persisted values, not just identifiers. Because the databases are being
+recreated from scratch there is no migration concern, but if that ever changes, renaming a
+watermark key resets that service's position to zero and triggers a full re-scan.

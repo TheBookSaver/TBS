@@ -1,0 +1,127 @@
+<Project>
+  <!--
+	Central Package Management.
+
+	Every NuGet version for the solution is declared here exactly once, and
+	individual .csproj files carry <PackageReference Include="..." /> with no
+	Version attribute. This makes version drift across projects structurally
+	impossible rather than merely discouraged.
+
+	To upgrade a package, change it here and rebuild the solution: every
+	consumer moves together, which is what you want for shared transitive
+	dependencies such as Npgsql and the Microsoft.Extensions.* family.
+  -->
+  <PropertyGroup>
+	<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+	<!--
+	  Off deliberately, carried over from the legacy solution. Enabling this
+	  pins every transitive dependency and requires an explicit entry for each
+	  one; worth turning on once the port is complete and green, but doing it
+	  mid-port would make any restore failure hard to attribute.
+	-->
+	<CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <!-- ── Microsoft.Extensions.* ──────────────────────────────────────────── -->
+  <ItemGroup>
+	<PackageVersion Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.11" />
+	<PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.11" />
+	<PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11" />
+	<PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.0" />
+	<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+  </ItemGroup>
+
+  <!-- ── ASP.NET Core / OpenAPI ──────────────────────────────────────────── -->
+  <ItemGroup>
+	<PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
+	<PackageVersion Include="Microsoft.OpenApi" Version="2.7.5" />
+  </ItemGroup>
+
+  <!-- ── Data access ─────────────────────────────────────────────────────── -->
+  <ItemGroup>
+	<PackageVersion Include="ClickHouse.Client" Version="7.5.0" />
+	<PackageVersion Include="Dapper" Version="2.1.35" />
+	<PackageVersion Include="Elastic.Clients.Elasticsearch" Version="8.17.3" />
+	<PackageVersion Include="Npgsql" Version="9.0.3" />
+  </ItemGroup>
+
+  <!-- ── Migrations ──────────────────────────────────────────────────────── -->
+  <ItemGroup>
+	<PackageVersion Include="FluentMigrator" Version="5.0.0" />
+	<PackageVersion Include="FluentMigrator.Runner.Postgres" Version="5.0.0" />
+  </ItemGroup>
+
+  <!-- ── Messaging ───────────────────────────────────────────────────────── -->
+  <ItemGroup>
+	<PackageVersion Include="Confluent.Kafka" Version="2.6.0" />
+  </ItemGroup>
+
+  <!-- ── Resilience ──────────────────────────────────────────────────────── -->
+  <!--
+	New in the rebuild. The legacy solution had no resilience library at all:
+	every worker retried on a fixed Task.Delay with no backoff, and there were
+	no database or Elasticsearch retries anywhere. See docs/audit-findings.md.
+  -->
+  <ItemGroup>
+	<PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="9.10.0" />
+	<PackageVersion Include="Polly.Core" Version="8.5.0" />
+  </ItemGroup>
+
+  <!-- ── Observability ───────────────────────────────────────────────────── -->
+  <ItemGroup>
+	<PackageVersion Include="AspNetCore.HealthChecks.Npgsql" Version="8.0.2" />
+	<PackageVersion Include="AspNetCore.HealthChecks.Uris" Version="8.0.1" />
+	<PackageVersion Include="OpenTelemetry.Api" Version="1.15.3" />
+	<PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.9.0" />
+	<PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.9.0" />
+	<PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.9.0" />
+	<!-- Pre-release: the Prometheus exporter has no stable release yet. -->
+	<PackageVersion Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.10.0-beta.1" />
+  </ItemGroup>
+
+  <!-- ── Parsing ─────────────────────────────────────────────────────────── -->
+  <ItemGroup>
+	<PackageVersion Include="CsvHelper" Version="33.0.1" />
+	<PackageVersion Include="FuzzySharp" Version="2.0.2" />
+  </ItemGroup>
+
+  <!-- ── Desktop UI (TBS.Monitor / TBS.Admin) ────────────────────────────── -->
+  <ItemGroup>
+	<PackageVersion Include="Avalonia" Version="11.2.0" />
+	<PackageVersion Include="Avalonia.Desktop" Version="11.2.0" />
+	<PackageVersion Include="Avalonia.Fonts.Inter" Version="11.2.0" />
+	<PackageVersion Include="Avalonia.ReactiveUI" Version="11.2.0" />
+	<PackageVersion Include="Avalonia.Themes.Fluent" Version="11.2.0" />
+	<PackageVersion Include="Tmds.DBus.Protocol" Version="0.21.3" />
+  </ItemGroup>
+
+  <!-- ── Testing ─────────────────────────────────────────────────────────── -->
+  <!--
+	New in the rebuild. The legacy solution had no test projects at all across
+	all 22 projects. Referenced automatically by tests/Directory.Build.props.
+  -->
+  <ItemGroup>
+	<PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+	<PackageVersion Include="NSubstitute" Version="5.3.0" />
+	<PackageVersion Include="Shouldly" Version="4.2.1" />
+	<PackageVersion Include="coverlet.collector" Version="6.0.2" />
+	<PackageVersion Include="xunit" Version="2.9.2" />
+	<PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+</Project>
