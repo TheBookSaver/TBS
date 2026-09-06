@@ -24,6 +24,9 @@
 		<Project Path="src/Libraries/TBS.DataModel/TBS.DataModel.csproj" />
 		<Project Path="src/Libraries/TBS.FeedEngine/TBS.FeedEngine.csproj" />
 	</Folder>
+	<Folder Name="/src/Services/">
+		<Project Path="src/Services/TBS.Services.PriceCollector/TBS.Services.PriceCollector.csproj" />
+	</Folder>
 	<Folder Name="/tests/" />
 	<Folder Name="/tests/Common/">
 		<Project Path="tests/Common/TBS.Common.Tests/TBS.Common.Tests.csproj" />

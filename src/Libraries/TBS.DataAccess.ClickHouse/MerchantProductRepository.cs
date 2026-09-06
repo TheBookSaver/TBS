@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using TBS.DataModel.Models.Product;
@@ -200,6 +201,74 @@ public class MerchantProductRepository(
     }
 
     /// <summary>
+    /// Streams every product for a merchant in keyset-paged batches.
+    ///
+    /// This replaces the legacy pattern of calling GetByMerchantIdAsync with a
+    /// 50,000-row limit and processing whatever came back. A merchant with more
+    /// products than the limit had the remainder silently ignored on every
+    /// cycle, with no warning and no record of what was skipped. See
+    /// docs/audit-findings.md section 2.4.
+    ///
+    /// Unlike the watermark scans this cursor is not persisted: the caller
+    /// re-evaluates the full catalogue each cycle, so paging state is only
+    /// needed for the duration of the walk.
+    /// </summary>
+    public async IAsyncEnumerable<IReadOnlyList<MerchantProduct>> StreamByMerchantAsync(
+        int merchantId,
+        int batchSize,
+        [EnumeratorCancellation] CancellationToken ct = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(batchSize, 1);
+
+        // Ordered ascending by (ingested_at, id) rather than the descending
+        // order GetByMerchantIdAsync uses, because a keyset walk has to move in
+        // a stable direction. Not an interpolated string: {name:Type} is
+        // ClickHouse parameter syntax.
+        const string sql = """
+            SELECT merchant_id, external_id, title, description, link, image_link,
+                   availability, price, currency, sale_price, gtin, mpn, brand, condition,
+                   is_adult, google_product_category, product_type, item_group_id,
+                   product_detail_json, sell_rank, sub_merchant_count, ingested_at,
+                   toInt64(0) AS core_product_id,
+                   id, ingested_at AS ordering_ts
+            FROM   merchant_products FINAL
+            WHERE  merchant_id = {merchantId:Int32}
+              AND  ((ingested_at >  {ts:DateTime64(3)})
+                OR  (ingested_at =  {ts:DateTime64(3)} AND id > {afterId:UInt64}))
+            ORDER  BY ingested_at ASC, id ASC
+            LIMIT  {batchSize:UInt32}
+            """;
+
+        var cursor = Watermark.Start;
+
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            var page = await ExecuteWatermarkQueryAsync(sql, cursor, batchSize, ct, merchantId);
+            if (page.Count == 0)
+            {
+                yield break;
+            }
+
+            yield return page.Items;
+
+            // Defensive: a cursor that failed to advance would loop forever.
+            if (!cursor.IsBehind(page.Cursor))
+            {
+                yield break;
+            }
+
+            cursor = page.Cursor;
+
+            if (page.Count < batchSize)
+            {
+                yield break;
+            }
+        }
+    }
+
+    /// <summary>
     /// Runs a keyset watermark query and returns the page together with the
     /// cursor positioned after its last row.
     ///
@@ -208,7 +277,7 @@ public class MerchantProductRepository(
     /// ordered by.
     /// </summary>
     private async Task<WatermarkPage<MerchantProduct>> ExecuteWatermarkQueryAsync(
-        string sql, Watermark cursor, int batchSize, CancellationToken ct)
+        string sql, Watermark cursor, int batchSize, CancellationToken ct, int? merchantId = null)
     {
         await using var connection = connectionFactory.CreateConnection();
         await connection.OpenAsync(ct);
@@ -218,6 +287,11 @@ public class MerchantProductRepository(
         command.AddParameter("ts", cursor.Timestamp);
         command.AddParameter("afterId", (ulong)cursor.AfterId);
         command.AddParameter("batchSize", batchSize);
+
+        if (merchantId is not null)
+        {
+            command.AddParameter("merchantId", merchantId.Value);
+        }
 
         var results = new List<MerchantProduct>();
         var next = cursor;

@@ -17,6 +17,18 @@ namespace TBS.DataAccess.ClickHouse
         Task<IReadOnlyList<MerchantProduct>> GetByMerchantIdAsync(int merchantId, int limit = 1000, CancellationToken ct = default);
 
         /// <summary>
+        /// Streams every product for a merchant in keyset-paged batches, so a
+        /// full-catalogue walk cannot silently stop at a row limit.
+        ///
+        /// Replaces the legacy pattern of calling GetByMerchantIdAsync with a
+        /// 50,000-row cap: a merchant with more products than the cap had the
+        /// remainder ignored on every cycle, with no warning. See
+        /// docs/audit-findings.md section 2.4.
+        /// </summary>
+        IAsyncEnumerable<IReadOnlyList<MerchantProduct>> StreamByMerchantAsync(
+            int merchantId, int batchSize, CancellationToken ct = default);
+
+        /// <summary>
         /// Ingestion scan: correlated products ingested after <paramref name="cursor"/>,
         /// keyset-paged on (ingested_at, id). Returns with CoreProductId populated.
         /// Used by TBS.Services.PriceCollector's ingestion watermark path.
