@@ -83,17 +83,25 @@
 	<PackageVersion Include="Polly.Core" Version="8.5.0" />
   </ItemGroup>
 
-  <!-- ── Observability ───────────────────────────────────────────────────── -->
-  <ItemGroup>
-	<PackageVersion Include="AspNetCore.HealthChecks.Npgsql" Version="8.0.2" />
-	<PackageVersion Include="AspNetCore.HealthChecks.Uris" Version="8.0.1" />
-	<PackageVersion Include="OpenTelemetry.Api" Version="1.15.3" />
-	<PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.9.0" />
-	<PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.9.0" />
-	<PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.9.0" />
-	<!-- Pre-release: the Prometheus exporter has no stable release yet. -->
-	<PackageVersion Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.10.0-beta.1" />
-  </ItemGroup>
+	<!-- ── Observability ───────────────────────────────────────────────────── -->
+	<!--
+		OpenTelemetry moved from the legacy solution's 1.9.x / 1.15.3 mix to 1.18.0
+		across the board. The legacy versions resolved OpenTelemetry.Api 1.10.0
+		transitively, which carries two known moderate advisories
+		(GHSA-8785-wc3w-h8q6, GHSA-g94r-2vxg-569j) and fails the NuGet audit.
+		Keeping the family on a single version also avoids the transitive
+		downgrade that produced the vulnerable resolution in the first place.
+	-->
+	<ItemGroup>
+		<PackageVersion Include="AspNetCore.HealthChecks.Npgsql" Version="8.0.2" />
+		<PackageVersion Include="AspNetCore.HealthChecks.Uris" Version="8.0.1" />
+		<PackageVersion Include="OpenTelemetry.Api" Version="1.18.0" />
+		<PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.18.0" />
+		<PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.18.0" />
+		<PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.18.0" />
+		<!-- Pre-release: the Prometheus exporter still has no stable release. -->
+		<PackageVersion Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.18.0-beta.1" />
+	</ItemGroup>
 
   <!-- ── Parsing ─────────────────────────────────────────────────────────── -->
   <ItemGroup>

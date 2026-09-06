@@ -11,11 +11,17 @@
 	<Folder Name="/src/Common/">
 		<Project Path="src/Common/TBS.Common/TBS.Common.csproj" />
 	</Folder>
+	<Folder Name="/src/Foundation/">
+		<Project Path="src/Foundation/TBS.ServiceDefaults/TBS.ServiceDefaults.csproj" />
+	</Folder>
 	<Folder Name="/src/Libraries/">
 		<Project Path="src/Libraries/TBS.DataModel/TBS.DataModel.csproj" />
 	</Folder>
 	<Folder Name="/tests/Common/">
 		<Project Path="tests/Common/TBS.Common.Tests/TBS.Common.Tests.csproj" />
+	</Folder>
+	<Folder Name="/tests/Foundation/">
+		<Project Path="tests/Foundation/TBS.ServiceDefaults.Tests/TBS.ServiceDefaults.Tests.csproj" />
 	</Folder>
 	<Folder Name="/tests/Libraries/">
 		<Project Path="tests/Libraries/TBS.DataModel.Tests/TBS.DataModel.Tests.csproj" />

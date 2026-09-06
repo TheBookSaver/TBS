@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(TbsTargetFramework)</TargetFramework>
+  </PropertyGroup>
+
+  <!--
+    Needs the ASP.NET Core shared framework for WebApplication, endpoint
+    routing and health check mapping.
+
+    Every service in the solution hosts an HTTP surface, including the pure
+    background workers, because Prometheus scraping and orchestrator health
+    probes both require one. Dropping WebApplication from the workers was
+    considered and rejected: it would trade the shared framework for a
+    standalone Prometheus HttpListener plus a hand-rolled health endpoint,
+    which is more moving parts for no real saving.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!--
+    Only packages the shared framework does not already provide. Health checks,
+    HTTP client factory, and the Options binding/validation extensions all ship
+    with Microsoft.AspNetCore.App, so referencing them explicitly is redundant
+    and NuGet flags it (NU1510).
+  -->
+  <ItemGroup>
+    <PackageReference Include="AspNetCore.HealthChecks.Npgsql" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" />
+  </ItemGroup>
+</Project>
