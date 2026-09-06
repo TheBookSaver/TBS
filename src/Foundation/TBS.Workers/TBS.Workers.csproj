@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(TbsTargetFramework)</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TBS.ServiceDefaults\TBS.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+  <!--
+    BackoffFor is internal because it is an implementation detail of the poll
+    loop, but its edge cases (overflow at high failure counts, never polling
+    faster than the configured interval) are exactly what needs testing.
+    Exposing it publicly purely for tests would be worse.
+  -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="TBS.Workers.Tests" />
+  </ItemGroup>
+</Project>

@@ -13,6 +13,7 @@
 	</Folder>
 	<Folder Name="/src/Foundation/">
 		<Project Path="src/Foundation/TBS.ServiceDefaults/TBS.ServiceDefaults.csproj" />
+		<Project Path="src/Foundation/TBS.Workers/TBS.Workers.csproj" />
 	</Folder>
 	<Folder Name="/src/Libraries/">
 		<Project Path="src/Libraries/TBS.DataModel/TBS.DataModel.csproj" />
@@ -22,6 +23,7 @@
 	</Folder>
 	<Folder Name="/tests/Foundation/">
 		<Project Path="tests/Foundation/TBS.ServiceDefaults.Tests/TBS.ServiceDefaults.Tests.csproj" />
+		<Project Path="tests/Foundation/TBS.Workers.Tests/TBS.Workers.Tests.csproj" />
 	</Folder>
 	<Folder Name="/tests/Libraries/">
 		<Project Path="tests/Libraries/TBS.DataModel.Tests/TBS.DataModel.Tests.csproj" />

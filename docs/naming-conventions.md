@@ -118,17 +118,47 @@ not to a core framework layer.
 
 ## 5. Infrastructure naming
 
+### PostgreSQL
+
+Target server version is **PostgreSQL 18** (latest stable) for every PostgreSQL
+database. The driver is Npgsql 10.x, the line released alongside .NET 10 and
+PG 18. Npgsql 9 would connect, but only 10.x covers the newer server-side type
+handling.
+
+Three databases:
+
+| Purpose | Database | User |
+|---|---|---|
+| Product / operational | `thebooksaver` | `tbs` |
+| User / web identity | `thebooksaver_users` | `tbsweb` |
+| OpenLibrary reference data | `thebooksaver_openlibrary` | `tbsol` |
+
+The OpenLibrary database is **new in the rebuild**. The legacy solution had no
+such database, only the target columns waiting for one: `contributors.openlibrary_key`,
+`viaf_id` and `isni`, all nullable and all unpopulated, described in
+`M0026_CreateContributors` as awaiting "the OpenLibrary/VIAF anchoring pass".
+
+Kept as a separate database rather than a schema inside `thebooksaver` because
+it is bulk-imported third-party reference data with a different lifecycle: it is
+replaced wholesale on import, must never be written by application code, and its
+size should not affect backup or restore times for the operational database.
+
+### Other stores
+
 | Legacy | New |
 |---|---|
-| `bookhawk` (ClickHouse A, Postgres) | `thebooksaver` |
+| `bookhawk` (ClickHouse A) | `thebooksaver` |
 | `bookhawk_rt` (ClickHouse B) | `thebooksaver_rt` |
-| `bookhawk_web` | `thebooksaver_web` |
+| `bookhawk` (Postgres, product) | `thebooksaver` |
 | `bookhawk_users` | `thebooksaver_users` |
+| `bookhawk_web` | folded into `thebooksaver_users` |
+| *(new)* | `thebooksaver_openlibrary` |
 | Postgres user `bh` | `tbs` |
 | Postgres user `bookhawk_web` | `tbsweb` |
 | Containers `bookhawk-*` | `tbs-*` |
 | Prometheus label `cluster: bookhawk` | `cluster: thebooksaver` |
-| Kafka topic `bh.correlation-done` | `tbs.correlation-done` |
+| Kafka topics `bh.*` | `tbs.*` |
+| Kafka consumer group `bh-correlation-sync` | `tbs-correlation-sync` |
 | Watermark keys `BHPriceCollector`, `BHElasticSync.Prices`, ... | `TBS.Services.PriceCollector`, ... |
 
 Watermark keys are persisted values, not just identifiers. Because the databases are being

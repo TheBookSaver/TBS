@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Foundation\TBS.Workers\TBS.Workers.csproj" />
+  </ItemGroup>
+</Project>

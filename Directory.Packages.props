@@ -45,21 +45,27 @@
 	<PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.0" />
 	<PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.0" />
 	<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
-  </ItemGroup>
+	</ItemGroup>
 
-  <!-- ── ASP.NET Core / OpenAPI ──────────────────────────────────────────── -->
-  <ItemGroup>
+	<!-- ── ASP.NET Core / OpenAPI ────────────────────────────────────────────── -->
+	<ItemGroup>
 	<PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
 	<PackageVersion Include="Microsoft.OpenApi" Version="2.7.5" />
   </ItemGroup>
 
-  <!-- ── Data access ─────────────────────────────────────────────────────── -->
-  <ItemGroup>
-	<PackageVersion Include="ClickHouse.Client" Version="7.5.0" />
-	<PackageVersion Include="Dapper" Version="2.1.35" />
-	<PackageVersion Include="Elastic.Clients.Elasticsearch" Version="8.17.3" />
-	<PackageVersion Include="Npgsql" Version="9.0.3" />
-  </ItemGroup>
+	<!-- ── Data access ─────────────────────────────────────────────────────── -->
+	<!--
+		Npgsql 10 rather than the legacy 9.0.3. The target servers are PostgreSQL
+		18, and the 10.x line is the one released alongside .NET 10 and PG 18.
+		Npgsql 9 would connect, but new server-side features and type handling in
+		18 are only covered from 10 onwards.
+	-->
+	<ItemGroup>
+		<PackageVersion Include="ClickHouse.Client" Version="7.5.0" />
+		<PackageVersion Include="Dapper" Version="2.1.35" />
+		<PackageVersion Include="Elastic.Clients.Elasticsearch" Version="8.17.3" />
+		<PackageVersion Include="Npgsql" Version="10.0.3" />
+	</ItemGroup>
 
   <!-- ── Migrations ──────────────────────────────────────────────────────── -->
   <ItemGroup>
@@ -93,7 +99,7 @@
 		downgrade that produced the vulnerable resolution in the first place.
 	-->
 	<ItemGroup>
-		<PackageVersion Include="AspNetCore.HealthChecks.Npgsql" Version="8.0.2" />
+		<PackageVersion Include="AspNetCore.HealthChecks.Npgsql" Version="9.0.0" />
 		<PackageVersion Include="AspNetCore.HealthChecks.Uris" Version="8.0.1" />
 		<PackageVersion Include="OpenTelemetry.Api" Version="1.18.0" />
 		<PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.18.0" />
