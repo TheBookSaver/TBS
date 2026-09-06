@@ -24,8 +24,8 @@
 		which made namespace errors hard to attribute. Pinning both to
 		$(MSBuildProjectName) removes the class of problem entirely.
 
-		Naming convention: TBS.<Area>.<Component>, area omitted for foundational
-		libraries. Note that TBS is a code-level identifier only -- every
+		Naming convention: TBS.[Area].[Component], area omitted for foundational
+		libraries. Note that TBS is a code-level identifier only; every
 		user-facing string uses the brand name "The Book Saver".
 	-->
   <PropertyGroup>

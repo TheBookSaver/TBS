@@ -8,13 +8,25 @@
 		<File Path="docs/audit-findings.md" />
 		<File Path="docs/naming-conventions.md" />
 	</Folder>
+	<Folder Name="/src/Common/">
+		<Project Path="src/Common/TBS.Common/TBS.Common.csproj" />
+	</Folder>
+	<Folder Name="/src/Libraries/">
+		<Project Path="src/Libraries/TBS.DataModel/TBS.DataModel.csproj" />
+	</Folder>
+	<Folder Name="/tests/Common/">
+		<Project Path="tests/Common/TBS.Common.Tests/TBS.Common.Tests.csproj" />
+	</Folder>
+	<Folder Name="/tests/Libraries/">
+		<Project Path="tests/Libraries/TBS.DataModel.Tests/TBS.DataModel.Tests.csproj" />
+	</Folder>
 	<!--
 		Naming convention: TBS.[Area].[Component]. The solution file itself is
 		the single deliberate exception to the fully-qualified naming rule; it
 		is named TBS.slnx to match the repository name.
 		See docs/naming-conventions.md.
 
-		Projects are added to the folders below as each is ported, bottom-up
+		Projects are added to the folders above as each is ported, bottom-up
 		through the dependency graph:
 			Common, DataModel, then Foundation (ServiceDefaults/Workers),
 			then DataAccess, FeedEngine, Services, Web, UI.
