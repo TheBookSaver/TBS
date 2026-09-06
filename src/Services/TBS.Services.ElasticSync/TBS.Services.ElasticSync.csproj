@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>$(TbsTargetFramework)</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\TBS.ServiceDefaults\TBS.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\Foundation\TBS.Workers\TBS.Workers.csproj" />
+    <ProjectReference Include="..\..\Libraries\TBS.DataModel\TBS.DataModel.csproj" />
+    <ProjectReference Include="..\..\Libraries\TBS.DataAccess.ClickHouse\TBS.DataAccess.ClickHouse.csproj" />
+    <ProjectReference Include="..\..\Libraries\TBS.DataAccess.Elastic\TBS.DataAccess.Elastic.csproj" />
+    <ProjectReference Include="..\..\Libraries\TBS.DataAccess.PostgreSQL\TBS.DataAccess.PostgreSQL.csproj" />
+  </ItemGroup>
+</Project>
