@@ -1,7 +1,7 @@
 ﻿namespace TBS.DataModel.Messaging;
 
 /// <summary>
-/// Published to Redpanda topic 'bh.product-updates' when a CoreProduct is created/updated in PostgreSQL.
+/// Published to Redpanda topic 'tbs.product-updates' when a CoreProduct is created/updated in PostgreSQL.
 /// Consumed by TBS.Services.ElasticSync to update Elasticsearch product catalog.
 /// </summary>
 public class ProductUpdateMessage

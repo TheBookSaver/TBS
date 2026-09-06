@@ -1,0 +1,37 @@
+# Normalise line endings.
+#
+# Without this, files ported from the legacy tree (LF) get rewritten to CRLF on
+# checkout on Windows, producing whole-file diffs that hide the real change.
+# Text files are stored LF in the repository and checked out native.
+* text=auto
+
+# Explicit, so these are never guessed.
+*.cs        text diff=csharp
+*.csproj    text
+*.props     text
+*.targets   text
+*.slnx      text
+*.json      text
+*.md        text
+*.yml       text
+*.yaml      text
+*.sql       text
+*.ps1       text
+*.sh        text eol=lf
+Dockerfile  text
+.gitignore  text
+.gitattributes text
+
+# Binary: never diff or normalise.
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary
+*.pdf       binary
+*.zip       binary
+*.gz        binary
+*.dll       binary
+*.exe       binary
+*.pfx       binary
+*.snk       binary
