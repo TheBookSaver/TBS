@@ -8,7 +8,9 @@
 		<File Path="docs/audit-findings.md" />
 		<File Path="docs/naming-conventions.md" />
 	</Folder>
+	<Folder Name="/src/" />
 	<Folder Name="/src/Common/">
+		<Project Path="src/Common/TBS.Common.Http/TBS.Common.Http.csproj" />
 		<Project Path="src/Common/TBS.Common/TBS.Common.csproj" />
 	</Folder>
 	<Folder Name="/src/Foundation/">
@@ -16,8 +18,12 @@
 		<Project Path="src/Foundation/TBS.Workers/TBS.Workers.csproj" />
 	</Folder>
 	<Folder Name="/src/Libraries/">
+		<Project Path="src/Libraries/TBS.DataAccess.ClickHouse/TBS.DataAccess.ClickHouse.csproj" />
+		<Project Path="src/Libraries/TBS.DataAccess.Elastic/TBS.DataAccess.Elastic.csproj" />
+		<Project Path="src/Libraries/TBS.DataAccess.PostgreSQL/TBS.DataAccess.PostgreSQL.csproj" />
 		<Project Path="src/Libraries/TBS.DataModel/TBS.DataModel.csproj" />
 	</Folder>
+	<Folder Name="/tests/" />
 	<Folder Name="/tests/Common/">
 		<Project Path="tests/Common/TBS.Common.Tests/TBS.Common.Tests.csproj" />
 	</Folder>
