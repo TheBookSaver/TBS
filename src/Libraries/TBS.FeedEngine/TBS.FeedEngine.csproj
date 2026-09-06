@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(TbsTargetFramework)</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CsvHelper" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TBS.DataModel\TBS.DataModel.csproj" />
+    <ProjectReference Include="..\TBS.DataAccess.PostgreSQL\TBS.DataAccess.PostgreSQL.csproj" />
+    <ProjectReference Include="..\..\Common\TBS.Common.Http\TBS.Common.Http.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TBS.FeedEngine.Tests" />
+  </ItemGroup>
+</Project>

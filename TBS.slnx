@@ -22,6 +22,7 @@
 		<Project Path="src/Libraries/TBS.DataAccess.Elastic/TBS.DataAccess.Elastic.csproj" />
 		<Project Path="src/Libraries/TBS.DataAccess.PostgreSQL/TBS.DataAccess.PostgreSQL.csproj" />
 		<Project Path="src/Libraries/TBS.DataModel/TBS.DataModel.csproj" />
+		<Project Path="src/Libraries/TBS.FeedEngine/TBS.FeedEngine.csproj" />
 	</Folder>
 	<Folder Name="/tests/" />
 	<Folder Name="/tests/Common/">
@@ -33,6 +34,7 @@
 	</Folder>
 	<Folder Name="/tests/Libraries/">
 		<Project Path="tests/Libraries/TBS.DataModel.Tests/TBS.DataModel.Tests.csproj" />
+		<Project Path="tests/Libraries/TBS.FeedEngine.Tests/TBS.FeedEngine.Tests.csproj" />
 	</Folder>
 	<!--
 		Naming convention: TBS.[Area].[Component]. The solution file itself is

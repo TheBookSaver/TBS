@@ -1,0 +1,56 @@
+using TBS.DataAccess.PostgreSQL;
+using TBS.DataModel;
+using TBS.DataModel.Models.Merchant;
+using TBS.DataModel.Models.Product;
+using TBS.FeedEngine.Abstractions;
+using TBS.FeedEngine.Paging;
+using TBS.FeedEngine.Parsers;
+using TBS.FeedEngine.Sources;
+
+namespace TBS.FeedEngine.Providers;
+
+/// <summary>
+/// Amazon feed provider. Field mapping (SellRank, SubMerchantCount, Brand, etc.) comes from the
+/// merchant's selected <see cref="FeedSchema"/> rather than being hardcoded per merchant.
+/// </summary>
+public class AmazonProvider(
+    HttpFeedSource source,
+    XmlFeedParser parser,
+    IMerchantFeedRepository feedRepository,
+    IFeedSchemaRepository schemaRepository) : IMerchantProvider
+{
+    public string ProviderType => "Amazon";
+
+    public async IAsyncEnumerable<Result<MerchantProduct>> FetchAndParseAsync(
+        Merchant merchant,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
+    {
+        var feeds = await feedRepository.GetByMerchantIdAsync(merchant.Id, ct);
+        var feed = feeds.FirstOrDefault(f => f.IsActive);
+        if (feed?.SchemaId is null)
+        {
+            yield return Result<MerchantProduct>.Fail($"Merchant {merchant.Id} has no active feed with a schema assigned.");
+            yield break;
+        }
+
+        var schema = await schemaRepository.GetByIdAsync(feed.SchemaId.Value, ct);
+        if (schema is null)
+        {
+            yield return Result<MerchantProduct>.Fail($"Feed schema {feed.SchemaId} not found.");
+            yield break;
+        }
+
+        // Paging, page-repeat detection and the page ceiling all live in
+        // PagedFeedReader. This method's only job is resolving the feed and its
+        // schema, then handing over.
+        await foreach (var result in PagedFeedReader.ReadAllPagesAsync(
+            feed,
+            source.FetchPageAsync,
+            content => parser.ParseAsync(content, merchant.Id, schema, ct),
+            merchant.Id,
+            ct))
+        {
+            yield return result;
+        }
+    }
+}
