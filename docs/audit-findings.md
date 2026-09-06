@@ -132,7 +132,7 @@ must log and emit a metric if ever hit.
 
 ### 2.5 Promotion is chunked but not transactional
 **Severity: Medium — partial state on failure**
-**Reported, not reproduced.**
+**Verified directly. Fixed during the port.**
 
 - `src/Libraries/BHDataAccess.PostgreSQL/MerchantProductListingRepository.cs`
 
@@ -142,8 +142,40 @@ auto-committing. A failure mid-batch leaves earlier chunks committed and later o
 Notably `GetCoreProductIdsAsync` in the *same file* does use an explicit transaction with an
 `ON COMMIT DROP` temp table. The safety guarantees are asymmetric within one class.
 
-**Fix:** wrap the full promotion batch in a single transaction. Watch transaction duration on
-large batches; chunk size may need tuning.
+**Fix applied:** the whole batch now runs in a single transaction. Chunking is retained,
+because it bounds statement size and parameter count, which is a protocol concern rather than
+a durability one; the chunks simply commit together now.
+
+---
+
+### 2.7 Cancellation tokens are accepted but not passed to Dapper
+**Severity: Medium — cancellation has no effect during query execution**
+**Verified directly. NOT yet fixed.**
+
+- `src/Libraries/TBS.DataAccess.PostgreSQL/*.cs` — 28 of 29 Dapper call sites
+
+This finding **corrects section 7 of this document**, which recorded the PostgreSQL layer as
+having "async/await with `CancellationToken` on every method". That is true of the method
+*signatures* and of the `conn.OpenAsync(ct)` call, but the Dapper calls themselves drop the
+token:
+
+```csharp
+await conn.ExecuteAsync(sql, new { Id = id });          // ct not passed
+await conn.QueryAsync<T>(sql, new { ... });             // ct not passed
+```
+
+Dapper only observes cancellation when given a `CommandDefinition` carrying the token. As
+written, a cancellation requested *after* a query starts is ignored until the query completes,
+so a shutting-down worker blocks on any long-running statement rather than stopping promptly.
+
+Only `MerchantProductListingRepository.GetCoreProductIdsAsync` was already correct.
+
+**Status:** `PromoteBatchAsync` was fixed alongside the 2.5 transaction change. The remaining
+27 sites are a mechanical but non-uniform change (single-line and multi-line call shapes), and
+are deliberately deferred to a dedicated step rather than attempted as a scripted rewrite.
+
+The lesson recorded from the port scripts applies here: a bulk regex transform over varied C#
+call shapes is exactly the kind of change that appears to work and silently corrupts.
 
 ---
 

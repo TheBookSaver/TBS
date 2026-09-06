@@ -32,6 +32,24 @@ public class MerchantProductListingRepository(
         await using var conn = CreateConnection();
         await conn.OpenAsync(ct);
 
+        // One transaction for the whole batch.
+        //
+        // The legacy implementation chunked the insert and let each chunk
+        // auto-commit, so a failure part-way through left the earlier chunks
+        // committed and the rest not. A promotion run is a unit of work: a
+        // merchant is either promoted or it is not. Partial promotion is worse
+        // than none, because the next cycle's filter evaluation sees a mixture
+        // of old and new state and there is nothing recording where it stopped.
+        //
+        // Notably GetCoreProductIdsAsync in this same class already used an
+        // explicit transaction, so the two halves of the class disagreed about
+        // whether transactions mattered. See docs/audit-findings.md section 2.5.
+        //
+        // Chunking is retained: it bounds statement size and parameter count,
+        // which is a protocol concern, not a durability one. The chunks now all
+        // commit together.
+        await using var tx = await conn.BeginTransactionAsync(ct);
+
         foreach (var chunk in listings.Chunk(BatchChunkSize))
         {
             var sql = new StringBuilder("""
@@ -117,8 +135,18 @@ public class MerchantProductListingRepository(
                     -- Deliberately NOT updated: is_active, correlation_status, core_product_id, correlated_at
                 """);
 
-            await conn.ExecuteAsync(sql.ToString(), parameters, commandTimeout: 120);
+            // Enlisted in the transaction, and the cancellation token is now
+            // honoured. The legacy call passed neither, so a cancelled promotion
+            // kept running to completion against the server.
+            await conn.ExecuteAsync(new CommandDefinition(
+                sql.ToString(),
+                parameters,
+                transaction: tx,
+                commandTimeout: 120,
+                cancellationToken: ct));
         }
+
+        await tx.CommitAsync(ct);
 
         logger.LogInformation("Promoted {Count} merchant product listings to PostgreSQL", listings.Count);
     }
