@@ -1,0 +1,169 @@
+# The Book Saver - local development stack.
+#
+# Passwords come from the environment. Copy .env.example to .env and fill it in;
+# .env is gitignored. The legacy compose file inlined "changeme" everywhere,
+# which was harmless in itself but meant the file had a shape where a real
+# password could be committed. See docs/configuration.md.
+
+services:
+  # ── PostgreSQL: operational ────────────────────────────────────────────
+  # Core products, merchant listings, promotion rules, correlation settings,
+  # contributors, and the service_watermarks keyset cursors.
+  postgres:
+    image: postgres:18-alpine
+    container_name: tbs-postgres
+    environment:
+      POSTGRES_DB: thebooksaver
+      POSTGRES_USER: tbs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tbs -d thebooksaver"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── PostgreSQL: identity ───────────────────────────────────────────────
+  # A separate instance rather than a schema: the website's user data has a
+  # different blast radius from the catalogue, and keeping them apart means a
+  # compromise of the public site cannot read merchant or pricing data.
+  postgres-users:
+    image: postgres:18-alpine
+    container_name: tbs-postgres-users
+    environment:
+      POSTGRES_DB: thebooksaver_users
+      POSTGRES_USER: tbsweb
+      POSTGRES_PASSWORD: ${POSTGRES_USERS_PASSWORD:?set POSTGRES_USERS_PASSWORD in .env}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_users_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tbsweb -d thebooksaver_users"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── PostgreSQL: OpenLibrary reference data ─────────────────────────────
+  # New in the rebuild. Holds the imported Open Library dump, used as an
+  # authority source for contributor anchoring (contributors.openlibrary_key).
+  #
+  # A separate instance rather than a schema in the operational database
+  # because it has a completely different lifecycle: bulk-imported third-party
+  # data, replaced wholesale on each import, never written by application code.
+  # The full dump is large, and it should not sit inside the backup and restore
+  # window of the database the site actually depends on.
+  postgres-openlibrary:
+    image: postgres:18-alpine
+    container_name: tbs-postgres-openlibrary
+    environment:
+      POSTGRES_DB: thebooksaver_openlibrary
+      POSTGRES_USER: tbsol
+      POSTGRES_PASSWORD: ${POSTGRES_OPENLIBRARY_PASSWORD:?set POSTGRES_OPENLIBRARY_PASSWORD in .env}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_openlibrary_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tbsol -d thebooksaver_openlibrary"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── ClickHouse A: raw catalogue and correlation mapping ────────────────
+  clickhouse-a:
+    image: clickhouse/clickhouse-server:24.3-alpine
+    container_name: tbs-clickhouse-a
+    environment:
+      CLICKHOUSE_DB: thebooksaver
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_A_PASSWORD:?set CLICKHOUSE_A_PASSWORD in .env}
+    ports:
+      - "8123:8123"   # HTTP
+      - "9000:9000"   # Native
+    volumes:
+      - clickhouse_a_data:/var/lib/clickhouse
+      - ./docker/sql/clickhouse-a:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Uses /ping rather than clickhouse-client so the password does not appear
+      # in the process list, and so it matches the probe the services use.
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8123/ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── ClickHouse B: real-time prices and clicks ──────────────────────────
+  clickhouse-b:
+    image: clickhouse/clickhouse-server:24.3-alpine
+    container_name: tbs-clickhouse-b
+    environment:
+      CLICKHOUSE_DB: thebooksaver_rt
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_B_PASSWORD:?set CLICKHOUSE_B_PASSWORD in .env}
+    ports:
+      - "8124:8123"
+      - "9001:9000"
+    volumes:
+      - clickhouse_b_data:/var/lib/clickhouse
+      - ./docker/sql/clickhouse-b:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8123/ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Elasticsearch: public search index ─────────────────────────────────
+  elasticsearch:
+    image: elasticsearch:8.13.4
+    container_name: tbs-elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  # ── Redpanda: correlation events ───────────────────────────────────────
+  redpanda:
+    image: redpandadata/redpanda:v24.1.13
+    container_name: tbs-redpanda
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --overprovisioned
+      - --node-id=0
+      - --kafka-addr=PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:29092,OUTSIDE://localhost:9092
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  postgres_data:
+  postgres_users_data:
+  postgres_openlibrary_data:
+  clickhouse_a_data:
+  clickhouse_b_data:
+  elasticsearch_data:
+  redpanda_data:

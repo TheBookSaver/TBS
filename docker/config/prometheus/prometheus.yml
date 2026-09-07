@@ -1,0 +1,38 @@
+# Prometheus configuration
+# Scrapes /metrics from all The Book Saver services every 15 seconds
+
+global:
+  scrape_interval:     15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: thebooksaver
+
+scrape_configs:
+
+  - job_name: bh-coreapi
+    static_configs:
+      - targets: ['bh-coreapi:8080']
+
+  - job_name: bh-merchantfeed
+    static_configs:
+      - targets: ['bh-merchantfeed:8080']
+
+  - job_name: bh-lakeprocessor
+    static_configs:
+      - targets: ['bh-lakeprocessor:8080']
+
+  - job_name: bh-pricecollector
+    static_configs:
+      - targets: ['bh-pricecollector:8080']
+
+  - job_name: bh-priceprocessor
+    static_configs:
+      - targets: ['bh-priceprocessor:8080']
+
+  - job_name: bh-correlation
+    static_configs:
+      - targets: ['bh-correlation:8080']
+
+  - job_name: bh-elasticsync
+    static_configs:
+      - targets: ['bh-elasticsync:8080']
