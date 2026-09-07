@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Book Saver UI/UX Package — Plan — 30.08.2026</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #5a5a5a;
+    --border: #e2e2e2;
+    --border-strong: #c9c9c9;
+    --accent: #1f5f8b;
+    --accent-subtle: #eef5fa;
+    --code-bg: #f5f5f5;
+    --warn-bg: #fff8e6;
+    --warn-border: #e0b84c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121212;
+      --fg: #e8e8e8;
+      --muted: #a0a0a0;
+      --border: #2e2e2e;
+      --border-strong: #444;
+      --accent: #6fb2dd;
+      --accent-subtle: #16232c;
+      --code-bg: #1d1d1d;
+      --warn-bg: #2a2314;
+      --warn-border: #7a6326;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 3rem 1.5rem 6rem;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  main { max-width: 62rem; margin: 0 auto; }
+  header.doc {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+  header.doc h1 { margin: 0 0 .35rem; font-size: 2.1rem; line-height: 1.2; }
+  .meta { color: var(--muted); font-size: .9rem; }
+  .meta span + span::before { content: "·"; margin: 0 .5rem; }
+  h2 {
+    margin-top: 3rem;
+    padding-bottom: .4rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.5rem;
+  }
+  h3 { margin-top: 2rem; font-size: 1.15rem; }
+  h4 { margin-top: 1.5rem; font-size: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  p, li { max-width: 60ch; }
+  ul, ol { padding-left: 1.3rem; }
+  li { margin: .3rem 0; }
+  code {
+    background: var(--code-bg);
+    padding: .12em .38em;
+    border-radius: 3px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: .875em;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1.25rem 0;
+    font-size: .95rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: .5rem .7rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--accent-subtle); font-weight: 600; }
+  blockquote {
+    margin: 1.5rem 0;
+    padding: .9rem 1.2rem;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-subtle);
+  }
+  blockquote p { margin: 0; }
+  .callout {
+    margin: 1.5rem 0;
+    padding: .9rem 1.2rem;
+    border: 1px solid var(--warn-border);
+    border-left-width: 4px;
+    background: var(--warn-bg);
+    border-radius: 3px;
+  }
+  .callout strong { display: block; margin-bottom: .3rem; }
+  .toc {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem 1.4rem;
+    background: var(--code-bg);
+  }
+  .toc h2 { margin: 0 0 .5rem; border: 0; font-size: 1rem; text-transform: uppercase; letter-spacing: .05em; }
+  .toc ol { margin: 0; }
+  a { color: var(--accent); }
+  footer.doc {
+    margin-top: 4rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: .85rem;
+  }
+  @media print {
+    body { padding: 0; font-size: 11pt; }
+    h2 { page-break-after: avoid; }
+    table, blockquote, .callout { page-break-inside: avoid; }
+    .toc { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header class="doc">
+  <h1>The Book Saver UI/UX Package — Plan</h1>
+  <p class="meta">
+    <span>30.08.2026</span>
+    <span>Status: Draft for review</span>
+    <span>Scope: <code>src/TBS.Web/tbs-web-frontend</code></span>
+  </p>
+</header>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#state">Current state</a></li>
+    <li><a href="#principle">Guiding principle</a></li>
+    <li><a href="#phase1">Phase 1 — Foundations</a></li>
+    <li><a href="#phase2">Phase 2 — Page templates</a></li>
+    <li><a href="#phase3">Phase 3 — Component inventory</a></li>
+    <li><a href="#seo">SEO acceptance criteria</a></li>
+    <li><a href="#a11y">Accessibility criteria</a></li>
+    <li><a href="#perf">Performance criteria</a></li>
+    <li><a href="#visual">Visual direction</a></li>
+    <li><a href="#deliverables">Deliverables and sequencing</a></li>
+    <li><a href="#questions">Open questions</a></li>
+  </ol>
+</nav>
+
+<h2 id="state">1. Current state</h2>
+
+<p>Two findings from reading the workspace before planning:</p>
+
+<div class="callout">
+  <strong>globals.css is still the unmodified Next.js starter.</strong>
+  26 lines, <code>--background</code> / <code>--foreground</code> only, and a bug:
+  <code>body { font-family: Arial, Helvetica, sans-serif }</code> overrides the
+  <code>--font-geist-sans</code> variable declared immediately above it. There is no design
+  system — all twelve components style themselves with ad-hoc Tailwind utilities.
+</div>
+
+<p>Route coverage is thin: <code>/</code>, <code>/search</code>, <code>/book/[slugAndId]</code>,
+<code>/deals</code>, plus <code>robots</code> and sitemap routes. No hub pages, no account area,
+no legal pages.</p>
+
+<h3>Existing components</h3>
+
+<table>
+  <thead><tr><th>Component</th><th>Rendering</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>BookCard</code>, <code>BookCover</code>, <code>JsonLd</code></td><td>Server</td><td>Pure content</td></tr>
+    <tr><td><code>FacetPanel</code>, <code>Pagination</code>, <code>SortLinks</code></td><td>Server</td><td>Anchors, real URLs</td></tr>
+    <tr><td><code>SearchBar</code></td><td>Client</td><td>Form + router push, no autocomplete yet</td></tr>
+    <tr><td><code>PriceLabel</code>, <code>OfferTable</code></td><td>Client</td><td>Region / currency resolution</td></tr>
+    <tr><td><code>RegionProvider</code>, <code>RegionSwitcher</code></td><td>Client</td><td><code>useSyncExternalStore</code></td></tr>
+    <tr><td><code>ConsentBanner</code></td><td>Client</td><td>203 lines, largest hand-rolled piece</td></tr>
+  </tbody>
+</table>
+
+<p>Nine of twelve are correct as they are and should never gain a dependency. This is a
+greenfield design system on top of working functionality — a good position.</p>
+
+<h2 id="principle">2. Guiding principle</h2>
+
+<blockquote>
+  <p>Every design decision is judged against one question: <strong>does this help a visitor
+  arriving cold from Google decide where to buy, and click through?</strong> Not “does it look
+  modern.” The funnel is: organic landing → scan offers → <code>/out</code>. Everything else is
+  secondary.</p>
+</blockquote>
+
+<p>Three hard constraints inherited from the architecture, which eliminate most conventional
+design patterns:</p>
+
+<ol>
+  <li><strong>Nothing per-visitor in a server render.</strong> Rules out server-side dark mode,
+  server-side currency formatting, personalised hero sections, server-rendered “recently viewed”.</li>
+  <li><strong>Filter, sort and page are URL changes.</strong> Rules out slide-over filter panels
+  that do not navigate, infinite scroll, client-side re-sorting.</li>
+  <li><strong>Approximate prices are <code>≈</code>-prefixed and suppressed on stale FX.</strong>
+  The design needs a visual slot for “price unavailable in your currency” that does not look
+  broken.</li>
+</ol>
+
+<h2 id="phase1">3. Phase 1 — Foundations</h2>
+
+<p>Do this first; nothing else works without it.</p>
+
+<h3>3.1 Design tokens in <code>@theme</code></h3>
+
+<p>Replace the starter CSS with a real token set. Tailwind 4’s <code>@theme</code> compiles to
+CSS variables at zero runtime cost.</p>
+
+<h4>Colour — semantic names, not raw hues</h4>
+<ul>
+  <li><code>--color-surface</code>, <code>--color-surface-raised</code>, <code>--color-surface-sunken</code></li>
+  <li><code>--color-text</code>, <code>--color-text-muted</code>, <code>--color-text-subtle</code></li>
+  <li><code>--color-border</code>, <code>--color-border-strong</code></li>
+  <li><code>--color-brand</code>, <code>--color-brand-hover</code>, <code>--color-brand-subtle</code></li>
+  <li><code>--color-price</code>, <code>--color-price-approx</code>, <code>--color-price-stale</code></li>
+  <li><code>--color-cta</code>, <code>--color-cta-hover</code> — reserved exclusively for <code>/out</code> buttons</li>
+  <li><code>--color-success</code>, <code>--color-warning</code>, <code>--color-danger</code></li>
+  <li><code>--color-focus</code></li>
+</ul>
+
+<div class="callout">
+  <strong>Highest-leverage decision in the package.</strong>
+  <code>--color-cta</code> appears nowhere except the buy button. If the primary action colour is
+  also the link colour and the badge colour, the buy button stops being visually dominant.
+</div>
+
+<h4>Type scale</h4>
+<p>Modular, 5–7 steps. Book titles are long and variable: design at three lines, test at eight.
+Set <code>--font-display</code> for titles and <code>--font-sans</code> for UI, or use one family
+well. Fix the Arial override.</p>
+
+<h4>Spacing</h4>
+<p>4px base, restricted to a named subset. Ad-hoc <code>p-[13px]</code> is how a system dies.</p>
+
+<h4>Radius, shadow, z-index</h4>
+<p>Name the z-index layers explicitly — <code>--z-dropdown</code>, <code>--z-drawer</code>,
+<code>--z-toast</code>, <code>--z-consent</code>. The consent banner must sit above everything;
+getting this wrong is a compliance problem, not a styling one.</p>
+
+<h3>3.2 Dark mode strategy — decide now</h3>
+
+<p><code>prefers-color-scheme</code> alone is currently in place and it is the right choice. A
+manual toggle requires reading a cookie or localStorage, which is per-visitor state and either
+breaks ISR or causes a flash. If a toggle is wanted later it must follow the
+<code>RegionProvider</code> pattern — <code>useSyncExternalStore</code>, class on
+<code>&lt;html&gt;</code> applied by a blocking inline script. Defer it.</p>
+
+<h3>3.3 Layout primitives</h3>
+
+<p><code>Container</code>, <code>Stack</code>, <code>Grid</code>, <code>Section</code> — server
+components, no client JS. These stop per-page layout drift.</p>
+
+<h2 id="phase2">4. Phase 2 — Page templates</h2>
+
+<table>
+  <thead><tr><th>Priority</th><th>Template</th><th>Primary goal</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><strong>Product page</strong> <code>/book/[slugAndId]</code></td><td>Offer comparison → click <code>/out</code></td></tr>
+    <tr><td>2</td><td><strong>Search / category</strong> <code>/search</code></td><td>Narrow to a product</td></tr>
+    <tr><td>3</td><td><strong>Hub pages</strong> (author, publisher, series, category)</td><td>Rank for mid-tail; internal link equity</td></tr>
+    <tr><td>4</td><td><strong>Home</strong> <code>/</code></td><td>Trust signals, crawl entry, brand</td></tr>
+    <tr><td>5</td><td><strong>Deals</strong> <code>/deals</code></td><td>Return visits, freshness signal</td></tr>
+  </tbody>
+</table>
+
+<h3>4.1 Product page — the money page</h3>
+
+<p>Above the fold on mobile must contain: cover, title, author, format/edition,
+<strong>cheapest price, and the buy button</strong>. Everything else below. If a visitor has to
+scroll to see a price, conversions are already lost.</p>
+
+<h4>Offer table design points</h4>
+<ul>
+  <li>Cheapest row visually promoted, not merely first</li>
+  <li>Merchant name and logo — recognition drives clicks; unbranded rows underperform badly</li>
+  <li>Total-with-delivery versus item price must be unambiguous; this is the most common
+  comparison-site complaint</li>
+  <li><code>ShipsToCountries</code> resolved client-side against the selected region, with a clear
+  “does not ship to you” treatment rather than silently hiding the row</li>
+  <li>Stale-FX state: show the merchant’s native price prominently plus a muted “conversion
+  unavailable”, never a blank</li>
+  <li>Every merchant link: <code>rel="sponsored nofollow"</code>, same tab, 302 through
+  <code>/out</code></li>
+  <li>Affiliate disclosure visible on the page, not buried in the footer — FTC/ASA expectation and
+  a trust signal</li>
+</ul>
+
+<p>Below the fold: description, specification table (ISBN, publisher, pages, date), price history,
+other editions, related books, FAQ block with <code>FAQPage</code> JSON-LD.</p>
+
+<h3>4.2 Search / category page</h3>
+<ul>
+  <li>Facets as a left rail on desktop, drawer on mobile</li>
+  <li>Result count and active-filter chips, each chip a removal link</li>
+  <li>Cards: cover, title, author, format badges, “from €X” — density matters more than decoration</li>
+  <li>Zero-result state must offer recovery: spelling suggestion, broadened filters, popular
+  alternatives</li>
+</ul>
+
+<h2 id="phase3">5. Phase 3 — Component inventory</h2>
+
+<table>
+  <thead><tr><th>Group</th><th>Components</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Foundations</td>
+      <td>Button, Link, Badge, Chip, Card, Table, Input, Checkbox, Radio, Skeleton, EmptyState, Alert</td>
+    </tr>
+    <tr>
+      <td>Domain</td>
+      <td>BookCard, BookCover, PriceLabel, OfferRow, MerchantBadge, FormatBadge, ConditionBadge,
+      StockIndicator, PriceHistoryChart, Rating, ShippingNote, AffiliateDisclosure</td>
+    </tr>
+    <tr>
+      <td>Navigation</td>
+      <td>Header, Footer, Breadcrumbs, Pagination, FacetPanel, SortLinks, FilterChips,
+      MegaFooter (category links — real internal linking value)</td>
+    </tr>
+    <tr>
+      <td>Interactive (Radix / headless)</td>
+      <td>FilterDrawer, Autocomplete, PriceRange, Toast, Dialog, DropdownMenu, Accordion</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>5.1 Library policy</h3>
+
+<blockquote>
+  <p>Build it yourself when the component is content, layout or navigation. Reach for a headless
+  primitive only when the component has a focus-management or ARIA-state problem — dialog, menu,
+  combobox, tooltip, disclosure.</p>
+</blockquote>
+
+<p>Radix UI Primitives (MIT, free for commercial use) installed per-component, or copied in via
+shadcn/ui so the source is owned locally. No styled runtime libraries — Material UI and Fluent
+are rejected: they are client-component libraries with render-time CSS-in-JS, which conflicts
+directly with the Server-Components-by-default rule and the JS budget.</p>
+
+<h4>Radix effectively required for</h4>
+<ul>
+  <li><strong>Search autocomplete</strong> — <code>cmdk</code> or Downshift. Combobox role,
+  <code>aria-activedescendant</code>, arrow-key navigation without moving DOM focus,
+  out-of-order response handling. The <code>&lt;form&gt;</code> must still submit to
+  <code>/search?q=</code> so it works without JavaScript.</li>
+  <li><strong>Price range slider</strong> — <code>@radix-ui/react-slider</code>. Primary UI should
+  remain predefined price bucket links (indexable facet anchors); the slider is a progressive
+  enhancement writing the same <code>minPrice</code>/<code>maxPrice</code> params, nofollowed and
+  excluded from indexation in <code>SearchMapper</code>.</li>
+  <li><strong>Mobile filter drawer</strong> — <code>@radix-ui/react-dialog</code>. Focus trap,
+  scroll lock, focus restore. Facet anchors stay inside it.</li>
+</ul>
+
+<h2 id="seo">6. SEO acceptance criteria</h2>
+
+<p>Any design that violates these is rejected regardless of appearance.</p>
+
+<ul>
+  <li><strong>Every navigational element is a real <code>&lt;a href&gt;</code>.</strong> No
+  <code>onClick</code> router pushes for filters, sort, pagination, facets or merchant links.</li>
+  <li><strong>The page works with JavaScript disabled</strong> for all content and navigation.
+  Test this literally.</li>
+  <li><strong>One <code>&lt;h1&gt;</code> per page</strong>, heading hierarchy unbroken, headings
+  describe content not layout.</li>
+  <li><strong>Content is in the initial HTML</strong>, not fetched client-side.
+  <code>view-source:</code> must contain the offers.</li>
+  <li><strong>No layout shift from client-side region resolution.</strong>
+  <code>PriceLabel</code> and <code>OfferTable</code> resolve currency after hydration — reserve
+  the space server-side or CLS will fail on the highest-traffic pages. This is the biggest current
+  Core Web Vitals risk.</li>
+  <li><strong>LCP is the book cover.</strong> <code>priority</code> on the first image only,
+  correct <code>sizes</code>, AVIF/WebP, explicit dimensions.</li>
+  <li><strong>Facet links <code>rel="nofollow"</code> unless <code>Indexable</code></strong> from
+  <code>SearchMapper</code>. The frontend never recomputes the policy.</li>
+  <li><strong>Sort links always nofollowed.</strong></li>
+  <li><strong>Merchant links <code>rel="sponsored nofollow"</code>.</strong></li>
+  <li><strong>Canonical on every page</strong>; slug mismatch 308; paginated pages self-canonical
+  with <code>prev</code>/<code>next</code>.</li>
+  <li><strong>JSON-LD server-rendered</strong>: <code>Product</code> + <code>AggregateOffer</code>
+  on product pages, <code>ItemList</code> on listings, <code>BreadcrumbList</code> everywhere,
+  <code>Organization</code> and <code>WebSite</code>/<code>SearchAction</code> on home.</li>
+  <li><strong>Client JS budget: 100 kB gzipped</strong> on the product page. Measure with
+  <code>@next/bundle-analyzer</code>; treat regressions as build failures.</li>
+</ul>
+
+<h2 id="a11y">7. Accessibility criteria</h2>
+
+<ul>
+  <li><strong>WCAG 2.2 AA.</strong> 4.5:1 text contrast, 3:1 for UI boundaries. Check price colours
+  specifically — discount red and green on white commonly fail.</li>
+  <li><strong>Visible focus ring on everything</strong>, using <code>--color-focus</code>. Never
+  <code>outline: none</code> without a replacement.</li>
+  <li><strong>Never colour alone</strong> to convey meaning — cheapest, in-stock and discount all
+  need text or an icon too.</li>
+  <li><strong>Touch targets 44 × 44 px minimum.</strong></li>
+  <li><strong>Facet checkboxes are links styled as checkboxes</strong> — the accessible name must
+  include the facet value and result count.</li>
+  <li><strong><code>prefers-reduced-motion</code></strong> respected globally.</li>
+</ul>
+
+<h2 id="perf">8. Performance criteria</h2>
+
+<table>
+  <thead><tr><th>Metric</th><th>Target</th></tr></thead>
+  <tbody>
+    <tr><td>LCP</td><td>&lt; 2.0 s (mobile, 4G)</td></tr>
+    <tr><td>CLS</td><td>&lt; 0.05</td></tr>
+    <tr><td>INP</td><td>&lt; 200 ms</td></tr>
+    <tr><td>Product page JS</td><td>&lt; 100 kB gzipped</td></tr>
+    <tr><td>Client components</td><td>Leaf-level only</td></tr>
+  </tbody>
+</table>
+
+<p>Fonts: <code>next/font</code> with <code>display: swap</code>, subset, self-hosted, maximum two
+weights. Geist variables are currently declared and then overridden with Arial — pick one.</p>
+
+<h2 id="visual">9. Visual direction</h2>
+
+<p><strong>Utilitarian and fast, not decorative.</strong> The competition is Amazon, Blackwell’s,
+Kennys and the Book Depository successors. Users arrive with intent to compare prices. High
+information density, generous whitespace <em>between</em> groups rather than within them,
+restrained colour with one strong CTA.</p>
+
+<ul>
+  <li>Book covers carry all the visual richness — let them. A neutral surface makes covers pop.</li>
+  <li>Avoid gradients, glassmorphism and heavy shadows. They cost paint time and date quickly.</li>
+  <li>One brand colour, one CTA colour, a neutral ramp, three semantic states. That is the whole
+  palette.</li>
+  <li>Trust signals matter disproportionately for affiliate sites: merchant logos, “last checked”
+  timestamps, honest disclosure, a real About page. These convert better than visual polish.</li>
+</ul>
+
+<h2 id="deliverables">10. Deliverables and sequencing</h2>
+
+<ol>
+  <li><strong>Token set</strong> in <code>globals.css</code> plus the font fix — half a day,
+  unblocks everything</li>
+  <li><strong>Foundation components</strong> styled against tokens</li>
+  <li><strong>Product page</strong> redesigned end to end, measured against the criteria above</li>
+  <li><strong>Search page</strong> and facet drawer</li>
+  <li><strong>Hub page template</strong> — one template, four route types</li>
+  <li><strong>Home and deals</strong></li>
+  <li><strong>Account / wishlist area</strong> — behind auth, SEO-irrelevant, <code>noindex</code></li>
+  <li><strong>Legal and static pages</strong></li>
+  <li><strong>Radix adoption</strong> where Phase 3 marked it</li>
+  <li><strong>Audit pass</strong> — Lighthouse, axe, JS-disabled walkthrough, real-device test</li>
+</ol>
+
+<h2 id="questions">11. Open questions</h2>
+
+<ol>
+  <li><strong>Is there a brand identity yet</strong> — logo, colours, name treatment — or is that
+  part of this work?</li>
+  <li><strong>Which hub page types are committed to?</strong> Author / publisher / series /
+  category shapes the internal linking model and the header navigation, and is expensive to
+  retrofit.</li>
+  <li><strong>Is the wishlist / account area in scope for v1?</strong> It changes the header
+  significantly.</li>
+  <li><strong>Are merchant logo assets available and permitted?</strong> Some affiliate programmes
+  restrict logo use — check before designing around them.</li>
+  <li><strong>Mobile-first or desktop-first design process?</strong> Traffic is likely 60–70 %
+  mobile; mobile-first is recommended.</li>
+</ol>
+
+<h3>Recommended first move</h3>
+<p>Start with the token set and the font bug. It is small, it is blocking, and it makes every
+subsequent decision cheaper. Then convert one component — <code>BookCard</code> is a good pilot —
+to prove the system out.</p>
+
+<footer class="doc">
+  <p>The Book Saver UI/UX Package — Plan · 30.08.2026 · Draft for review.
+  No automated tests exist in this repository; all criteria above must be verified manually
+  against a running stack.</p>
+</footer>
+
+</main>
+</body>
+</html>
