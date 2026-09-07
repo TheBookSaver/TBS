@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(TbsTargetFramework)</TargetFramework>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <!--
+      Referenced explicitly so Central Package Management pins it.
+      Avalonia.Desktop resolves Tmds.DBus.Protocol 0.20.0 transitively for
+      Linux D-Bus support, and that version carries a high severity
+      advisory (GHSA-xrw6-gwf8-vvr9). CPM does not apply a pinned version
+      to a package referenced only transitively, so the vulnerable build
+      wins unless the reference is made direct. Same mechanism as
+      Microsoft.OpenApi in TBS.Web.Api and TBS.Services.CoreApi.
+    -->
+    <PackageReference Include="Tmds.DBus.Protocol" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Libraries\TBS.DataModel\TBS.DataModel.csproj" />
+  </ItemGroup>
+</Project>

@@ -36,6 +36,10 @@
 	<Folder Name="/src/Tools/">
 		<Project Path="src/Tools/TBS.Tools.Migrator/TBS.Tools.Migrator.csproj" />
 	</Folder>
+	<Folder Name="/src/UI/">
+		<Project Path="src/UI/TBS.Admin/TBS.Admin.csproj" />
+		<Project Path="src/UI/TBS.Monitor/TBS.Monitor.csproj" />
+	</Folder>
 	<Folder Name="/src/Web/">
 		<Project Path="src/Web/TBS.Web.Api/TBS.Web.Api.csproj" />
 		<Project Path="src/Web/TBS.Web.Contracts/TBS.Web.Contracts.csproj" />
