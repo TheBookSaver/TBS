@@ -1,0 +1,42 @@
+# Build output
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# IDE and tooling
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+**/.DS_Store
+
+# Source control
+.git/
+.gitignore
+.gitattributes
+.github/
+
+# Tests are never part of a runtime image
+tests/
+
+# Desktop apps are not containerized
+src/UI/
+
+# Docker assets themselves
+**/Dockerfile
+**/.dockerignore
+docker-compose*.yml
+
+# Docs and infrastructure
+docs/
+*.md
+LICENSE
+
+# Local secrets and settings must never enter the build context
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/*.env
+.env
