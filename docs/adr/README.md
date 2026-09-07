@@ -44,7 +44,7 @@ the part that stops a future change from silently undoing something deliberate.
 | [0013](0013-id-authoritative-product-urls.md) | Product URLs are id-authoritative, slug is cosmetic | Accepted |
 | [0014](0014-english-only-elasticsearch-analysis.md) | Elasticsearch analysis is English-only | Accepted |
 | [0015](0015-central-package-management.md) | Central Package Management across the solution | Accepted |
-| [0016](0016-deployment-topology.md) | Deployment topology: data on VMs, services in containers | Proposed |
+| [0016](0016-deployment-topology.md) | Deployment topology: production split by domain, not by tier | Proposed |
 | [0017](0017-hand-built-ui-with-headless-primitives.md) | UI components are hand-built; headless primitives only where focus management is hard | Proposed |
 | [0018](0018-open-library-corroborating-not-authoritative.md) | Open Library is a corroborating source, never authoritative | Proposed |
 | [0019](0019-open-library-enrichment-scope.md) | Open Library enrichment is limited to contributor authority and work clustering | Proposed |
@@ -56,3 +56,4 @@ the part that stops a future change from silently undoing something deliberate.
 | [0025](0025-foundation-tier.md) | Cross-cutting service concerns live in a Foundation tier | Accepted |
 | [0026](0026-keyset-watermark-contract.md) | Incremental progress uses a keyset watermark with a tie-breaking id | Accepted |
 | [0027](0027-kafka-at-least-once-reconciliation.md) | Correlation events are at-least-once, with a scan as the source of truth | Accepted |
+| [0028](0028-self-hosted-cover-images.md) | Cover images are downloaded, transcoded and self-hosted | Proposed |
