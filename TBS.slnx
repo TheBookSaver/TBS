@@ -25,12 +25,16 @@
 		<Project Path="src/Libraries/TBS.FeedEngine/TBS.FeedEngine.csproj" />
 	</Folder>
 	<Folder Name="/src/Services/">
+		<Project Path="src/Services/TBS.Services.CoreApi/TBS.Services.CoreApi.csproj" />
 		<Project Path="src/Services/TBS.Services.Correlation/TBS.Services.Correlation.csproj" />
 		<Project Path="src/Services/TBS.Services.CorrelationSync/TBS.Services.CorrelationSync.csproj" />
 		<Project Path="src/Services/TBS.Services.ElasticSync/TBS.Services.ElasticSync.csproj" />
 		<Project Path="src/Services/TBS.Services.LakeProcessor/TBS.Services.LakeProcessor.csproj" />
 		<Project Path="src/Services/TBS.Services.MerchantFeed/TBS.Services.MerchantFeed.csproj" />
 		<Project Path="src/Services/TBS.Services.PriceCollector/TBS.Services.PriceCollector.csproj" />
+	</Folder>
+	<Folder Name="/src/Tools/">
+		<Project Path="src/Tools/TBS.Tools.Migrator/TBS.Tools.Migrator.csproj" />
 	</Folder>
 	<Folder Name="/tests/" />
 	<Folder Name="/tests/Common/">
