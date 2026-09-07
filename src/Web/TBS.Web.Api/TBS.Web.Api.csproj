@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <TargetFramework>$(TbsTargetFramework)</TargetFramework>
+    <UserSecretsId>e4e09d06-0f40-47ea-948b-c3f48c8464cb</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />

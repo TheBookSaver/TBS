@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>$(TbsTargetFramework)</TargetFramework>
+    <UserSecretsId>fefdf41e-a897-4ce5-b515-f67accc6e59f</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

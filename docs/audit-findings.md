@@ -212,11 +212,20 @@ the intended upgrade path.
 **Fix:** require configuration; fail fast if absent.
 
 ### 3.3 Credentials in `appsettings.json`
-**Verified directly.** Every committed credential is a `changeme` placeholder, and
-`docker/docker-compose.prod.yml` already uses `${VAR}` injection correctly — so this is **not**
-a leaked-secret incident. The defect is structural: password-bearing connection strings live in
-`appsettings.json` at all, which is how a real secret eventually gets committed.
-**Fix:** environment variables + dev user-secrets; non-secret defaults only in `appsettings.json`.
+**Verified directly. Fixed during the port.** Every committed credential was a `changeme`
+placeholder, and `docker/docker-compose.prod.yml` already used `${VAR}` injection correctly, so
+this was **not** a leaked-secret incident. The defect is structural: password-bearing connection
+strings living in `appsettings.json` at all is how a real secret eventually gets committed.
+
+**Fix applied:** no `appsettings.json` in the new tree contains a credential. They hold
+non-secret defaults only: poll intervals, batch sizes, and service addresses that are identical
+for every developer. Connection strings and keys come from environment variables in containers
+and from user secrets in development; all thirteen projects that consume a secret have a
+`UserSecretsId`. `.env.example` documents the variable names without carrying values, and
+`.env` is gitignored. See `configuration.md`.
+
+Note this was largely fixed by construction rather than by editing: the ported services were
+given fresh minimal `appsettings.json` files rather than copies of the legacy ones.
 
 ### 3.4 Unenforced algorithm contract
 **Verified directly.** `src/Services/BHCorrelation/Worker.cs:103` uses

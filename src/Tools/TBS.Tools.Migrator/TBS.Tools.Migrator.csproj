@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TargetFramework>$(TbsTargetFramework)</TargetFramework>
     <OutputType>Exe</OutputType>
+    <UserSecretsId>5aefe924-894a-41e0-959b-13085d070e3d</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

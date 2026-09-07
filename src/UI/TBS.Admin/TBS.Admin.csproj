@@ -4,6 +4,7 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationDefaultFont>Segoe UI, 9pt</ApplicationDefaultFont>
+    <UserSecretsId>f1e22c58-85ac-4339-8c8a-02e6599ad515</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

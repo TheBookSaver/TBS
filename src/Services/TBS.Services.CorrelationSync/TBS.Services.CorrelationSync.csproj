@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <TargetFramework>$(TbsTargetFramework)</TargetFramework>
+    <UserSecretsId>d6aaf122-5a41-4045-8584-e09065e4a74a</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

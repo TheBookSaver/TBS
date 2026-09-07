@@ -4,6 +4,7 @@
     <TargetFramework>$(TbsTargetFramework)</TargetFramework>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <UserSecretsId>91d1c4c9-a871-4380-990f-b8647837edf7</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

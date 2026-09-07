@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TargetFramework>$(TbsTargetFramework)</TargetFramework>
     <OutputType>Exe</OutputType>
+    <UserSecretsId>0cb742ef-a4fa-4ac1-80ff-7a9de38ae48c</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="FluentMigrator" />
