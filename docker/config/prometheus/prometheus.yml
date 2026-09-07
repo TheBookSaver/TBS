@@ -1,5 +1,20 @@
-# Prometheus configuration
-# Scrapes /metrics from all The Book Saver services every 15 seconds
+# Prometheus configuration.
+#
+# Scrapes /metrics, which TBS.ServiceDefaults maps on every service via
+# MapPrometheusScrapingEndpoint. Background workers have no other HTTP surface
+# beyond /health and /metrics, so this is the only view into them.
+#
+# This file is mounted by docker-compose.backend.yml. Prometheus runs on the
+# BACKEND box and scrapes both boxes:
+#
+#   - Backend targets resolve over the tbs-backend Docker network by service name.
+#   - Frontend targets resolve through the `frontend-box` alias, which
+#     docker-compose.backend.yml injects via extra_hosts from FRONTEND_VSWITCH_IP.
+#     Prometheus does not expand environment variables in its own config, so the
+#     alias exists to keep the vSwitch address defined in exactly one place.
+#
+# The `box` label distinguishes the two in Grafana, and makes a cross-box scrape
+# failure legible as such rather than as a dead service.
 
 global:
   scrape_interval:     15s
@@ -9,30 +24,53 @@ global:
 
 scrape_configs:
 
-  - job_name: bh-coreapi
+  # ── Backend box ─────────────────────────────────────────────────────────────
+  - job_name: core-api
     static_configs:
-      - targets: ['bh-coreapi:8080']
+      - targets: ['core-api:8080']
+        labels: {box: backend}
 
-  - job_name: bh-merchantfeed
+  - job_name: merchant-feed
     static_configs:
-      - targets: ['bh-merchantfeed:8080']
+      - targets: ['merchant-feed:8080']
+        labels: {box: backend}
 
-  - job_name: bh-lakeprocessor
+  - job_name: lake-processor
     static_configs:
-      - targets: ['bh-lakeprocessor:8080']
+      - targets: ['lake-processor:8080']
+        labels: {box: backend}
 
-  - job_name: bh-pricecollector
+  - job_name: price-collector
     static_configs:
-      - targets: ['bh-pricecollector:8080']
+      - targets: ['price-collector:8080']
+        labels: {box: backend}
 
-  - job_name: bh-priceprocessor
+  - job_name: correlation
     static_configs:
-      - targets: ['bh-priceprocessor:8080']
+      - targets: ['correlation:8080']
+        labels: {box: backend}
 
-  - job_name: bh-correlation
+  - job_name: correlation-sync
     static_configs:
-      - targets: ['bh-correlation:8080']
+      - targets: ['correlation-sync:8080']
+        labels: {box: backend}
 
-  - job_name: bh-elasticsync
+  # ── Frontend box, across the vSwitch ────────────────────────────────────────
+  # Ports match the vSwitch bindings in docker-compose.frontend.yml: TBS.Web.Api
+  # on 8080, TBS.Services.ElasticSync on 8081.
+  - job_name: web-api
     static_configs:
-      - targets: ['bh-elasticsync:8080']
+      - targets: ['frontend-box:8080']
+        labels: {box: frontend}
+
+  - job_name: elastic-sync
+    static_configs:
+      - targets: ['frontend-box:8081']
+        labels: {box: frontend}
+
+  # ── Prometheus itself ───────────────────────────────────────────────────────
+  # Without this, the monitoring system is the one component nothing monitors.
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+        labels: {box: backend}

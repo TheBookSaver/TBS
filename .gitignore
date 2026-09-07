@@ -38,6 +38,10 @@ appsettings.*.local.json
 *.env
 .env
 .env.*
+## ...but .env.example carries no values, only variable names, and is meant to
+## be committed so a missing setting is discoverable without reading source.
+## The .env.* pattern above was silently swallowing it.
+!.env.example
 secrets.json
 
 ## OS noise

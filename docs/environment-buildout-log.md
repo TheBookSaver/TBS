@@ -20,6 +20,37 @@ Last updated: 2026-09-04.
 
 Naming is fixed: **frontend box** and **backend box**.
 
+### Current reality: one box until launch
+
+The table above is the target. **Until public launch, roughly 4-5 months out,
+staging and both production stacks run on a single machine** — 64 GB RAM,
+4 x 16 TB enterprise HDD — separated by Docker networks rather than by hardware.
+
+This is deliberate, not drift. The blast-radius containment ADR-0016 exists to
+provide only protects live revenue traffic, and there is none yet. Buying three
+boxes now would mean guessing at exactly the numbers this period produces
+(Q3, Q7). Hardware is decided once the catalogue and its access patterns are
+measurable.
+
+Operating notes for the shared box:
+
+- Each stack sets `STACK` to prefix container and network names. Docker requires
+  container names to be unique per host, so without it the second stack simply
+  fails to start. Each also needs its own `DATA_ROOT`, `VSWITCH_IP` and
+  `HTTP_PORT`/`HTTPS_PORT`.
+- A functional production-shaped stack fits in roughly 34 GB with the compose
+  memory limits overridden downward. Staging adds ~15 GB, so it should be raised
+  for release validation and taken down again rather than left running.
+- **Sizes measured on this box extrapolate; latencies do not.** Q7 asks for bytes
+  per `BookDocument`, which transfers fine. Any query-time or indexing-throughput
+  figure taken on spinning disks must not be quoted as a production expectation.
+- HDD suits the image pipeline and ClickHouse well, and Elasticsearch and
+  PostgreSQL poorly. Expect slow search here and do not read anything into it.
+- With no backup strategy yet, disk redundancy is the only protection against
+  loss. RAID10 across the four disks gives 32 TB usable, survives a disk failure,
+  and improves read throughput — comfortably covering the ~10 TB image commitment
+  (ADR-0028) plus every database.
+
 ## Settled decisions
 
 | # | Decision | Rationale | Recorded in |
@@ -34,6 +65,8 @@ Naming is fixed: **frontend box** and **backend box**.
 | D8 | Build once, push to `ghcr.io`, promote **the same digest** staging then production | The validated artefact and the deployed artefact must be identical | ADR-0016 (unchanged) |
 | D9 | **SOPS with age**, decryption keys only on target hosts | Secrets versioned with the code that uses them, without being readable | ADR-0016 (unchanged) |
 | D10 | Stateful containers use **host bind mounts**, never anonymous volumes | `docker compose down -v` destroys anonymous volumes and looks identical until it does | ADR-0016 (unchanged) |
+| D11 | **Elasticsearch stays on the frontend box** | Not for latency — a vSwitch hop is ~0.3 ms against a 10–100 ms query. For availability: search is the primary visitor function, so moving it to the backend box would mean a backend outage takes the site down, destroying ADR-0016's "degrades freshness, not availability" property | ADR-0016 |
+| D12 | Compose **memory limits are parameterised**, production values as defaults | Staging runs both compose files on one box; production sizing totals ~125 GB across the two, so a single hardcoded set cannot serve both | ADR-0016 |
 
 ## Open questions
 
@@ -45,6 +78,8 @@ Naming is fixed: **frontend box** and **backend box**.
 | Q4 | Where does **CI** run? | Pipeline | No Proxmox host means no `ci-runner` VM. GitHub-hosted, or a runner on staging. Must not be either production box. |
 | Q5 | Are `bh.price-updates`, `bh.product-updates`, `bh.feed-ingested` vestigial? | Nothing, but affects how much Redpanda setup is warranted | Only `bh.correlation-done` has a live producer and consumer. |
 | Q6 | Should TBS.Admin get a **least-privilege PostgreSQL role**? | Security ADR | It holds direct catalogue credentials on a workstation. WireGuard fixes reachability, not credential exposure. |
+| Q7 | **Elasticsearch index size per `BookDocument`** has never been measured | Provisioning | At a projected 100M products the index is somewhere between 50 and 150 GB, and that range is the difference between a 64 GB and a 128 GB frontend box. Compose now defaults to 64g/31g heap, which is provisional. Measure by indexing ~100k real products and extrapolating — an afternoon's work that de-risks a hardware purchase. Same discipline as Q3. |
+| Q8 | Do the **staging box specifications** support both compose files? | Provisioning | Staging runs backend and frontend together. Production defaults total ~125 GB; staging must either override the limits downward or be sized accordingly. Q7 decides how far down is safe. |
 
 ## Known defects found during this work
 

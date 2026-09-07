@@ -63,7 +63,7 @@ services:
   postgres:
     <<: *datastore-hardening
     image: postgres:18-alpine
-    container_name: tbs-postgres
+    container_name: ${STACK:-tbs}-postgres
     environment:
       POSTGRES_DB: thebooksaver
       POSTGRES_USER: tbs
@@ -73,10 +73,37 @@ services:
       - "${VSWITCH_IP:?set VSWITCH_IP}:5432:5432"
     volumes:
       - ${DATA_ROOT:?set DATA_ROOT}/postgres:/var/lib/postgresql/data
-    mem_limit: 6g
+    mem_limit: ${POSTGRES_MEM:-6g}
     cpus: 2.0
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U tbs -d thebooksaver"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+
+  # ── PostgreSQL: Open Library corpus ──────────────────────────────────────────
+  # ADR-0022 places this on the backend box: enrichment is ingestion-domain work
+  # and no visitor request path touches it. A separate instance rather than a
+  # schema (ADR-0003's precedent), with the no-cross-database-joins rule.
+  # Backend-local, so no published port on any interface.
+  postgres-openlibrary:
+    <<: *datastore-hardening
+    image: postgres:18-alpine
+    container_name: ${STACK:-tbs}-postgres-openlibrary
+    environment:
+      POSTGRES_DB: thebooksaver_openlibrary
+      POSTGRES_USER: tbsol
+      POSTGRES_PASSWORD: ${POSTGRES_OPENLIBRARY_PASSWORD:?set POSTGRES_OPENLIBRARY_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${DATA_ROOT}/postgres-openlibrary:/var/lib/postgresql/data
+    # Quarterly re-baselining (ADR-0021) is IO-hostile in exactly the way that
+    # disturbs Correlation and LakeProcessor. Schedule it against a quiet window.
+    mem_limit: ${POSTGRES_OPENLIBRARY_MEM:-4g}
+    cpus: 2.0
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tbsol -d thebooksaver_openlibrary"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -87,14 +114,14 @@ services:
   clickhouse-a:
     <<: *datastore-hardening
     image: clickhouse/clickhouse-server:24.3-alpine
-    container_name: tbs-clickhouse-a
+    container_name: ${STACK:-tbs}-clickhouse-a
     environment:
       CLICKHOUSE_DB: thebooksaver
       CLICKHOUSE_USER: default
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_A_PASSWORD:?set CLICKHOUSE_A_PASSWORD}
     volumes:
       - ${DATA_ROOT}/clickhouse-a:/var/lib/clickhouse
-    mem_limit: 8g
+    mem_limit: ${CLICKHOUSE_A_MEM:-8g}
     cpus: 4.0
     ulimits:
       nofile:
@@ -113,7 +140,7 @@ services:
   redpanda:
     <<: *datastore-hardening
     image: redpandadata/redpanda:v24.1.13
-    container_name: tbs-redpanda
+    container_name: ${STACK:-tbs}-redpanda
     command:
       - redpanda
       - start
@@ -123,7 +150,7 @@ services:
       - --advertise-kafka-addr=PLAINTEXT://redpanda:29092
     volumes:
       - ${DATA_ROOT}/redpanda:/var/lib/redpanda/data
-    mem_limit: 4g
+    mem_limit: ${REDPANDA_MEM:-4g}
     cpus: 2.0
     healthcheck:
       test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
@@ -136,7 +163,7 @@ services:
   core-api:
     <<: *service-hardening
     image: ghcr.io/thebooksaver/tbs-services-coreapi@${COREAPI_DIGEST:?set COREAPI_DIGEST}
-    container_name: tbs-core-api
+    container_name: ${STACK:-tbs}-core-api
     environment:
       <<: *dotnet-env
       ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=tbs;Password=${POSTGRES_PASSWORD}"
@@ -154,7 +181,7 @@ services:
   merchant-feed:
     <<: *service-hardening
     image: ghcr.io/thebooksaver/tbs-services-merchantfeed@${MERCHANTFEED_DIGEST:?set MERCHANTFEED_DIGEST}
-    container_name: tbs-merchant-feed
+    container_name: ${STACK:-tbs}-merchant-feed
     environment:
       <<: *dotnet-env
       ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=tbs;Password=${POSTGRES_PASSWORD}"
@@ -169,7 +196,7 @@ services:
   lake-processor:
     <<: *service-hardening
     image: ghcr.io/thebooksaver/tbs-services-lakeprocessor@${LAKEPROCESSOR_DIGEST:?set LAKEPROCESSOR_DIGEST}
-    container_name: tbs-lake-processor
+    container_name: ${STACK:-tbs}-lake-processor
     environment:
       <<: *dotnet-env
       ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=tbs;Password=${POSTGRES_PASSWORD}"
@@ -187,7 +214,7 @@ services:
   price-collector:
     <<: *service-hardening
     image: ghcr.io/thebooksaver/tbs-services-pricecollector@${PRICECOLLECTOR_DIGEST:?set PRICECOLLECTOR_DIGEST}
-    container_name: tbs-price-collector
+    container_name: ${STACK:-tbs}-price-collector
     environment:
       <<: *dotnet-env
       ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=tbs;Password=${POSTGRES_PASSWORD}"
@@ -205,7 +232,7 @@ services:
   correlation:
     <<: *service-hardening
     image: ghcr.io/thebooksaver/tbs-services-correlation@${CORRELATION_DIGEST:?set CORRELATION_DIGEST}
-    container_name: tbs-correlation
+    container_name: ${STACK:-tbs}-correlation
     environment:
       <<: *dotnet-env
       ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=tbs;Password=${POSTGRES_PASSWORD}"
@@ -222,7 +249,7 @@ services:
   correlation-sync:
     <<: *service-hardening
     image: ghcr.io/thebooksaver/tbs-services-correlationsync@${CORRELATIONSYNC_DIGEST:?set CORRELATIONSYNC_DIGEST}
-    container_name: tbs-correlation-sync
+    container_name: ${STACK:-tbs}-correlation-sync
     environment:
       <<: *dotnet-env
       ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=tbs;Password=${POSTGRES_PASSWORD}"
@@ -241,7 +268,7 @@ services:
   # schema change:  docker compose -f docker-compose.backend.yml --profile migrate run --rm migrator
   migrator:
     image: ghcr.io/thebooksaver/tbs-tools-migrator@${MIGRATOR_DIGEST:?set MIGRATOR_DIGEST}
-    container_name: tbs-migrator
+    container_name: ${STACK:-tbs}-migrator
     profiles: [migrate]
     restart: "no"
     read_only: true
@@ -266,10 +293,15 @@ services:
   prometheus:
     <<: *datastore-hardening
     image: prom/prometheus:v2.53.0
-    container_name: tbs-prometheus
+    container_name: ${STACK:-tbs}-prometheus
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.retention.time=30d
+    # Prometheus does not expand environment variables in its configuration, so
+    # the frontend box is reached through this alias rather than a hardcoded IP
+    # duplicated out of the compose file.
+    extra_hosts:
+      - "frontend-box:${FRONTEND_VSWITCH_IP}"
     volumes:
       - ./docker/config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ${DATA_ROOT}/prometheus:/prometheus
@@ -280,7 +312,7 @@ services:
   loki:
     <<: *datastore-hardening
     image: grafana/loki:3.0.0
-    container_name: tbs-loki
+    container_name: ${STACK:-tbs}-loki
     command: -config.file=/etc/loki/loki-config.yml
     volumes:
       - ./docker/config/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
@@ -292,7 +324,7 @@ services:
   grafana:
     <<: *datastore-hardening
     image: grafana/grafana:11.1.0
-    container_name: tbs-grafana
+    container_name: ${STACK:-tbs}-grafana
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD}
       GF_USERS_ALLOW_SIGN_UP: "false"
@@ -308,5 +340,5 @@ services:
 
 networks:
   backend:
-    name: tbs-backend
+    name: ${STACK:-tbs}-backend
     driver: bridge
