@@ -11,7 +11,7 @@ services:
   # contributors, and the service_watermarks keyset cursors.
   postgres:
     image: postgres:18-alpine
-    container_name: tbs-postgres
+    container_name: ${STACK:-tbs}-postgres
     environment:
       POSTGRES_DB: thebooksaver
       POSTGRES_USER: tbs
@@ -33,7 +33,7 @@ services:
   # compromise of the public site cannot read merchant or pricing data.
   postgres-users:
     image: postgres:18-alpine
-    container_name: tbs-postgres-users
+    container_name: ${STACK:-tbs}-postgres-users
     environment:
       POSTGRES_DB: thebooksaver_users
       POSTGRES_USER: tbsweb
@@ -60,7 +60,7 @@ services:
   # window of the database the site actually depends on.
   postgres-openlibrary:
     image: postgres:18-alpine
-    container_name: tbs-postgres-openlibrary
+    container_name: ${STACK:-tbs}-postgres-openlibrary
     environment:
       POSTGRES_DB: thebooksaver_openlibrary
       POSTGRES_USER: tbsol
@@ -79,7 +79,7 @@ services:
   # ── ClickHouse A: raw catalogue and correlation mapping ────────────────
   clickhouse-a:
     image: clickhouse/clickhouse-server:24.3-alpine
-    container_name: tbs-clickhouse-a
+    container_name: ${STACK:-tbs}-clickhouse-a
     environment:
       CLICKHOUSE_DB: thebooksaver
       CLICKHOUSE_USER: default
@@ -101,7 +101,7 @@ services:
   # ── ClickHouse B: real-time prices and clicks ──────────────────────────
   clickhouse-b:
     image: clickhouse/clickhouse-server:24.3-alpine
-    container_name: tbs-clickhouse-b
+    container_name: ${STACK:-tbs}-clickhouse-b
     environment:
       CLICKHOUSE_DB: thebooksaver_rt
       CLICKHOUSE_USER: default
@@ -121,7 +121,7 @@ services:
   # ── Elasticsearch: public search index ─────────────────────────────────
   elasticsearch:
     image: elasticsearch:8.13.4
-    container_name: tbs-elasticsearch
+    container_name: ${STACK:-tbs}-elasticsearch
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
@@ -139,7 +139,7 @@ services:
   # ── Redpanda: correlation events ───────────────────────────────────────
   redpanda:
     image: redpandadata/redpanda:v24.1.13
-    container_name: tbs-redpanda
+    container_name: ${STACK:-tbs}-redpanda
     command:
       - redpanda
       - start

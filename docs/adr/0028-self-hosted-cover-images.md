@@ -44,8 +44,18 @@ Scale is the dominant constraint. The projected catalogue is ~100M core products
 ADR-0019.
 
 **Images are downloaded in full, for every product, and re-hosted.** Not lazily
-on first request. Each merchant has a configurable revisit interval after which
-its images are re-fetched.
+on first request. Acquisition is a **one-time backfill followed by incremental
+fetches for new products**. There is no periodic re-fetch: once the bytes are
+stored, a merchant URL rotting is no longer our problem, which was the point.
+
+**Each merchant has a configurable inter-request delay** - some hundreds of
+milliseconds - so the crawl paces itself and does not hammer, or get blocked by,
+merchant image servers. This is politeness pacing between consecutive requests to
+the same merchant, not a revisit cadence.
+
+**Backfill is ordered by expected demand**, not arbitrarily. The products most
+likely to be viewed acquire covers first, so the site is usable long before the
+tail completes - which matters, because the tail is measured in months.
 
 **One service, `TBS.Services.Images`.** Fetch, validation, transcoding and
 storage ship as a single service, following ADR-0023's precedent: splitting a
@@ -69,10 +79,10 @@ than a re-crawl. Encoder settings are MozJPEG at quality 80-85, 4:2:0 chroma
 subsampling, progressive.
 
 **AVIF is rejected outright.** Not on browser support, which is now adequate, but
-on encode cost: 20-50x slower than JPEG. Roughly 210M encodes per full pass would
-take ~45 days on 16 dedicated cores, so a pass could never complete inside a
-30-day revisit cycle. AVIF is the better format and does not survive contact with
-this catalogue size.
+on encode cost: 20-50x slower than JPEG. Roughly 210M encodes for a full
+catalogue pass would take ~45 days on 16 dedicated cores, and any later format
+change means repeating that pass over stored originals. AVIF is the better format
+and does not survive contact with this catalogue size.
 
 **Originals are retained.** They are what make the format and size decisions
 reversible without re-crawling merchants.
@@ -116,12 +126,19 @@ algorithm is deliberately not specified here.
   backend box also carries ClickHouse A, two PostgreSQL instances and Redpanda,
   so dedicated storage must be provisioned at the outset rather than when it
   runs out.
-- **The crawl never ends.** A 30-day revisit interval across 70M images requires
-  sustaining ~27 downloads per second indefinitely, ~5.6 TB inbound per month.
-  Merchant-side rate limiting or blocking is a live operational risk, not a
-  theoretical one.
-- **Encoding is a permanent CPU allocation.** ~210M encode operations per full
-  pass, roughly 10-14 days on 8 cores, recurring.
+- **Backfill duration is set by the largest merchant, not by total throughput.**
+  The delay is per merchant, so crawling many merchants concurrently scales fine
+  in aggregate: at ~250 ms and 50 merchants in parallel, 70M images is roughly
+  four days. But a single merchant supplying K images cannot be crawled faster
+  than K x delay, however much parallelism exists elsewhere. One marketplace
+  holding 30M covers is ~87 days on its own; 50M is ~145 days. ADR-0021 projects
+  exactly that shape - "large marketplaces" - so backfill can plausibly consume
+  the entire pre-launch runway. **Measure the per-merchant image distribution
+  before committing to a launch date**, and negotiate or measure a lower delay for
+  the largest sources.
+- **Encoding is a large one-off, then a trickle.** ~210M encode operations for the
+  initial pass, roughly 10-14 days on 8 cores, after which only new products are
+  encoded. Adding a format later repeats the pass over stored originals.
 - **One geography.** This is an origin, not a CDN. Visitors outside Europe get
   slower images, and that is an LCP cost accepted knowingly. The commercial-CDN
   subset is the mitigation when it matters.
