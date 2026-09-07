@@ -36,6 +36,13 @@
 	<Folder Name="/src/Tools/">
 		<Project Path="src/Tools/TBS.Tools.Migrator/TBS.Tools.Migrator.csproj" />
 	</Folder>
+	<Folder Name="/src/Web/">
+		<Project Path="src/Web/TBS.Web.Api/TBS.Web.Api.csproj" />
+		<Project Path="src/Web/TBS.Web.Contracts/TBS.Web.Contracts.csproj" />
+		<Project Path="src/Web/TBS.Web.DataAccess/TBS.Web.DataAccess.csproj" />
+		<Project Path="src/Web/TBS.Web.Identity/TBS.Web.Identity.csproj" />
+		<Project Path="src/Web/TBS.Web.Migrations/TBS.Web.Migrations.csproj" />
+	</Folder>
 	<Folder Name="/tests/" />
 	<Folder Name="/tests/Common/">
 		<Project Path="tests/Common/TBS.Common.Tests/TBS.Common.Tests.csproj" />

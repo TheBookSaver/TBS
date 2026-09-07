@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>$(TbsTargetFramework)</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <!-- Explicit so CPM pins it: 2.0.0 resolves transitively and carries
+         a high severity advisory (GHSA-v5pm-xwqc-g5wc). -->
+    <PackageReference Include="Microsoft.OpenApi" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\TBS.ServiceDefaults\TBS.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\Libraries\TBS.DataModel\TBS.DataModel.csproj" />
+    <ProjectReference Include="..\..\Libraries\TBS.DataAccess.ClickHouse\TBS.DataAccess.ClickHouse.csproj" />
+    <ProjectReference Include="..\..\Libraries\TBS.DataAccess.Elastic\TBS.DataAccess.Elastic.csproj" />
+    <ProjectReference Include="..\..\Libraries\TBS.DataAccess.PostgreSQL\TBS.DataAccess.PostgreSQL.csproj" />
+    <ProjectReference Include="..\TBS.Web.Contracts\TBS.Web.Contracts.csproj" />
+    <ProjectReference Include="..\TBS.Web.DataAccess\TBS.Web.DataAccess.csproj" />
+    <ProjectReference Include="..\TBS.Web.Identity\TBS.Web.Identity.csproj" />
+  </ItemGroup>
+</Project>
