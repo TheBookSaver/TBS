@@ -24,6 +24,10 @@ earlier ones:
 3. **User secrets** — developer machine, never committed. Development only.
 4. **Environment variables** — how everything is supplied in containers and production.
 
+In production those environment variables originate from a SOPS-encrypted file
+decrypted on the target host; see section 4. The application itself only ever
+reads environment variables.
+
 A double underscore in an environment variable maps to the `:` separator:
 `ConnectionStrings__PostgreSQL` sets `ConnectionStrings:PostgreSQL`.
 
@@ -98,6 +102,12 @@ those credentials.
 
 ## 4. Container and production setup
 
+Two separate questions, often conflated: how a secret is **stored at rest**, and
+how it **reaches the process**. The answer to the second is always environment
+variables. The answer to the first differs between development and production.
+
+### Delivery — environment variables, everywhere
+
 Every value is supplied as an environment variable. `docker-compose.yml` reads
 them from the host environment or an `.env` file placed next to it:
 
@@ -110,6 +120,37 @@ environment:
 
 `.env` is listed in `.gitignore`. `.env.example` documents the variable names
 with empty values and is safe to commit.
+
+### Storage at rest — `.env` in development, SOPS in production
+
+In development the `.env` file is the store. It is uncommitted, and its contents
+are local throwaway credentials for local containers.
+
+That does not work for staging and production, where the values are real and
+several people need to deploy. ADR-0016 specifies **SOPS with age**: secrets are
+committed to the repository *encrypted*, and the decryption keys exist only on
+the target hosts. The file is versioned alongside the code that consumes it,
+diffable in review as a list of keys, and unreadable to anyone without a host
+key.
+
+The deployment path is therefore:
+
+```
+secrets.enc.yaml (committed, encrypted)
+  -> sops -d on the target host, using the host's age key
+    -> .env
+      -> environment variables
+        -> IConfiguration
+```
+
+Nothing about the application changes between the two. A service only ever sees
+environment variables and has no awareness of SOPS.
+
+> **Status:** ADR-0016 is `Proposed`, and the SOPS tooling and age keys are not
+> yet provisioned. Until they are, staging and production do not exist and `.env`
+> on a developer machine is the only store in use. Do not put a real credential
+> in a `.env` file that is shared or copied to a server — that is the gap SOPS
+> closes, and it stays open until then.
 
 ---
 

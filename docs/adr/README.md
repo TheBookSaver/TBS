@@ -52,3 +52,7 @@ the part that stops a future change from silently undoing something deliberate.
 | [0021](0021-open-library-dump-baseline-api-delta.md) | Open Library corpus is dump-seeded with API deltas and periodic re-baselining | Proposed |
 | [0022](0022-open-library-datastore-on-backend-box.md) | The Open Library datastore lives on the backend box | Proposed |
 | [0023](0023-single-enrichment-service.md) | Enrichment ships as one service with data access in a shared library | Proposed |
+| [0024](0024-cpm-transitive-pinning.md) | Central Package Management pins transitive dependencies | Accepted |
+| [0025](0025-foundation-tier.md) | Cross-cutting service concerns live in a Foundation tier | Accepted |
+| [0026](0026-keyset-watermark-contract.md) | Incremental progress uses a keyset watermark with a tie-breaking id | Accepted |
+| [0027](0027-kafka-at-least-once-reconciliation.md) | Correlation events are at-least-once, with a scan as the source of truth | Accepted |

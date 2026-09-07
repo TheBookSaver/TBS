@@ -6,14 +6,6 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
-    <!--
-      Referenced explicitly so Central Package Management pins it.
-      Microsoft.AspNetCore.OpenApi resolves Microsoft.OpenApi 2.0.0
-      transitively, which carries a high severity advisory
-      (GHSA-v5pm-xwqc-g5wc). Without a direct reference the CPM version is
-      not applied to a transitive dependency and the vulnerable build wins.
-    -->
-    <PackageReference Include="Microsoft.OpenApi" />
   </ItemGroup>
 
   <ItemGroup>

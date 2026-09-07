@@ -14,12 +14,13 @@
   <PropertyGroup>
 	<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 	<!--
-	  Off deliberately, carried over from the legacy solution. Enabling this
-	  pins every transitive dependency and requires an explicit entry for each
-	  one; worth turning on once the port is complete and green, but doing it
-	  mid-port would make any restore failure hard to attribute.
+		On. Without this, CPM governs only directly referenced packages, and a
+		transitive dependency resolves to whatever the graph asks for while its
+		PackageVersion entry below is silently ignored. Three of the four
+		vulnerabilities found during the rebuild arrived that way, each with a
+		correct declaration that was never consulted. See ADR-0024.
 	-->
-	<CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+	<CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 
   <!-- ── Microsoft.Extensions.* ──────────────────────────────────────────── -->

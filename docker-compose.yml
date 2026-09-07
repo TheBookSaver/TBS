@@ -159,6 +159,21 @@ services:
       timeout: 10s
       retries: 5
 
+# Named volumes, deliberately, and only for development.
+#
+# ADR-0016 requires stateful services to use host bind mounts "never anonymous
+# volumes". Named volumes are not anonymous: they survive `docker compose down`,
+# they are addressable by name, and the data directory outlives the container,
+# which is the property that rule exists to guarantee.
+#
+# Bind mounts are avoided here because developers run Windows. A bind-mounted
+# data directory crosses the Docker Desktop filesystem boundary, where
+# Elasticsearch fails outright on directory ownership and PostgreSQL pays a
+# noticeable I/O cost.
+#
+# docker-compose.prod.yml uses host bind mounts, per ADR-0016. That is where the
+# rule applies: on the boxes where the data is real and the recovery path is a
+# path on disk.
 volumes:
   postgres_data:
   postgres_users_data:
