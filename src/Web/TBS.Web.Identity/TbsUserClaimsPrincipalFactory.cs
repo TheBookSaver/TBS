@@ -19,8 +19,8 @@ public sealed class TbsUserClaimsPrincipalFactory(
     : UserClaimsPrincipalFactory<TbsUser, TbsRole>(userManager, roleManager, options)
 {
     public const string TwoFactorEnabledClaim = "tbs:2fa";
-    public const string PreferredCountryClaim = "bh:country";
-    public const string PreferredCurrencyClaim = "bh:currency";
+    public const string PreferredCountryClaim = "tbs:country";
+    public const string PreferredCurrencyClaim = "tbs:currency";
 
     protected override async Task<ClaimsIdentity> GenerateClaimsAsync(TbsUser user)
     {

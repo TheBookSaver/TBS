@@ -22,7 +22,7 @@ locale subdomains.
 Region is a **personalisation layer** applied on top of a single page:
 
 - Detected from a CDN-supplied country header, or chosen explicitly
-- Stored in a readable `bh_region` cookie
+- Stored in a readable `tbs_region` cookie
 - Applied **in the browser**, from data the API returns for everyone
 
 Consequently `OfferDto` returns `ShipsToCountries` — the raw country list — and

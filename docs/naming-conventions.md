@@ -61,7 +61,7 @@ src/
   Services/      TBS.Services.{MerchantFeed,LakeProcessor,PriceCollector,
 								Correlation,CorrelationSync,ElasticSync,CoreApi}
   Tools/         TBS.Tools.Migrator
-  Web/           TBS.Web.{Contracts,DataAccess,Identity,Api,Migrations}
+  Web/           TBS.Web.{Contracts,DataAccess,Identity,Api,Migrations,Site}
   UI/            TBS.Monitor, TBS.Admin
 tests/           mirrors src/ exactly, .Tests suffix
 docs/
@@ -105,6 +105,7 @@ Full mapping from the old solution, for reference when porting.
 | `BHWeb.Identity` | `TBS.Web.Identity` |
 | `BHWeb.Api` | `TBS.Web.Api` |
 | `BHWeb.Migrations` | `TBS.Web.Migrations` |
+| `bhweb-frontend` (`bh-web`) | `TBS.Web.Site` |
 | `BHCoreAdmin` | `TBS.Admin` |
 | `BHMonitor` | `TBS.Monitor` |
 | *(new)* | `TBS.ServiceDefaults` |
@@ -113,6 +114,32 @@ Full mapping from the old solution, for reference when porting.
 `BHCoreApi` is renamed to `TBS.Services.CoreApi` rather than `TBS.CoreApi` because it is a
 service, not a library, and the legacy name obscured that. "Core" refers to core *products*,
 not to a core framework layer.
+
+### 4.1 Runtime identifiers
+
+The original port renamed projects and namespaces but missed identifiers that
+exist only as string literals. The compiler cannot find these, so they survived
+until a later sweep. All are pre-launch renames with no live clients.
+
+| Legacy | New | Where |
+|---|---|---|
+| `bh.auth` | `tbs.auth` | Authentication cookie |
+| `bh_region` | `tbs_region` | Region cookie (ADR-0006) |
+| `bh_consent` | `tbs_consent` | Client-readable consent mirror (ADR-0009) |
+| `bh_cs` | `tbs_cs` | Server-authoritative consent cookie (ADR-0009) |
+| `bh:country` | `tbs:country` | Claim type |
+| `bh:currency` | `tbs:currency` | Claim type |
+| `bh:merchants` | `tbs:merchants` | `MerchantDirectory` cache key |
+| `bh.*` topics | `tbs.*` topics | Redpanda topic names |
+
+`tbs_cs` was already correct in `ConsentService.cs`; ADR-0009 was the record that
+had drifted. That is the failure mode to watch for with string identifiers - the
+code and the decision record disagree, and nothing fails to compile.
+
+Deliberately **not** renamed: the left-hand column of the mapping above, and the
+legacy paths in `docs/audit-findings.md`. Those describe the BookHawk codebase as
+it was, and rewriting them would make the audit describe a solution that never
+existed.
 
 ---
 

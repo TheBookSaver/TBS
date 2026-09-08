@@ -41,7 +41,7 @@ physical machine. No shared development host, no shared database state.
 | Box | Datastores | Services |
 |---|---|---|
 | **backend box** | catalogue PostgreSQL, ClickHouse A, Redpanda | TBS.Services.MerchantFeed, TBS.Services.LakeProcessor, TBS.Services.PriceCollector, TBS.Services.Correlation, TBS.Services.CorrelationSync, TBS.Tools.Migrator, TBS.Services.CoreApi |
-| **frontend box** | ClickHouse B, Elasticsearch, user PostgreSQL | bh-web, TBS.Web.Api, TBS.Services.ElasticSync, nginx, bh-web-migrator |
+| **frontend box** | ClickHouse B, Elasticsearch, user PostgreSQL | TBS.Web.Site, TBS.Web.Api, TBS.Services.ElasticSync, nginx, TBS.Web.Migrations |
 
 **ClickHouse B lives on the frontend box.** This is the load-bearing part of the
 decision and the least obvious. ClickHouse B holds `price_entries` and

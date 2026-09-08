@@ -22,10 +22,10 @@ Two cookies:
 
 | Cookie | Flags | Purpose |
 |---|---|---|
-| `bh_cs` | HttpOnly, Secure, SameSite=Lax | Authoritative consent state, server-read only |
-| `bh_consent` | Readable, Secure, SameSite=Lax | Mirror of the same state for client-side gating |
+| `tbs_cs` | HttpOnly, Secure, SameSite=Lax | Authoritative consent state, server-read only |
+| `tbs_consent` | Readable, Secure, SameSite=Lax | Mirror of the same state for client-side gating |
 
-The server always reads `bh_cs`. `bh_consent` is a convenience mirror and is
+The server always reads `tbs_cs`. `tbs_consent` is a convenience mirror and is
 never trusted for a decision that matters.
 
 Every change is additionally written to `web.consent_records` with the version of

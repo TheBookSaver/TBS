@@ -76,7 +76,7 @@ public static class IdentityServiceCollectionExtensions
 
         services.ConfigureApplicationCookie(options =>
         {
-            options.Cookie.Name = "bh.auth";
+            options.Cookie.Name = "tbs.auth";
 
             // Unreadable from JavaScript, so an XSS bug cannot exfiltrate the
             // session. This is the whole reason for preferring cookies over

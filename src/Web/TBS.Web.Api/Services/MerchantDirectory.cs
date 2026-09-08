@@ -18,8 +18,8 @@ public sealed class MerchantDirectory(
     IMemoryCache cache,
     ILogger<MerchantDirectory> logger)
 {
-    private const string CacheKey = "bh:merchants";
-    private const string LastGoodKey = "bh:merchants:last-good";
+    private const string CacheKey = "tbs:merchants";
+    private const string LastGoodKey = "tbs:merchants:last-good";
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(10);
 
     public async Task<IReadOnlyDictionary<int, Merchant>> GetAllAsync(CancellationToken ct = default)

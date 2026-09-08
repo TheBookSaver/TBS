@@ -185,17 +185,31 @@ services:
       elasticsearch: {condition: service_healthy}
     networks: [frontend]
 
-  # ── bh-web: public site ──────────────────────────────────────────────────────
-  # Next.js with a .NET BFF (ADR-0002). Built from the separate bh-web
-  # repository; only its digest is referenced here.
-  bh-web:
+  # ── TBS.Web.Site: public site ────────────────────────────────────────────────
+  # Next.js in front of the TBS.Web.Api BFF (ADR-0002). Ported from BookHawk's
+  # bhweb-frontend; lives in this repository at src/Web/TBS.Web.Site.
+  #
+  # read_only is inherited from the hardening anchor, but Next.js ISR writes
+  # rendered pages to .next/cache at runtime — and ISR is the reason ADR-0002
+  # chose Next.js at all. A tmpfs there keeps the root read-only without
+  # breaking regeneration; losing the cache on restart only costs a re-render.
+  web-site:
     <<: *service-hardening
-    image: ghcr.io/thebooksaver/bh-web@${BHWEB_DIGEST:?set BHWEB_DIGEST}
-    container_name: ${STACK:-tbs}-bh-web
+    image: ghcr.io/thebooksaver/tbs-web-site@${WEBSITE_DIGEST:?set WEBSITE_DIGEST}
+    container_name: ${STACK:-tbs}-web-site
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
     environment:
       NODE_ENV: production
-      API_BASE_URL: "http://web-api:8080"
-    mem_limit: ${BHWEB_MEM:-4g}
+      NEXT_TELEMETRY_DISABLED: "1"
+      # The variable the app actually reads (src/lib/api/client.ts). Setting the
+      # wrong name here fails silently: it falls back to http://127.0.0.1:5000
+      # and every server-side fetch dies inside the container.
+      TBS_WEB_API_INTERNAL_URL: "http://web-api:8080"
+      # Canonical origin for metadata, sitemaps and robots.txt (ADR-0006).
+      NEXT_PUBLIC_SITE_URL: ${SITE_URL:?set SITE_URL}
+    mem_limit: ${WEBSITE_MEM:-4g}
     cpus: 2.0
     depends_on:
       web-api: {condition: service_started}
@@ -215,7 +229,7 @@ services:
     mem_limit: 256m
     cpus: 1.0
     depends_on:
-      bh-web: {condition: service_started}
+      web-site: {condition: service_started}
     networks: [frontend]
 
   # ── Web migrations: one-shot job, never part of `up` ─────────────────────────

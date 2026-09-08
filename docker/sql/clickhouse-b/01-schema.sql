@@ -4,7 +4,7 @@
 -- time the container starts against an empty data volume. It is idempotent, so
 -- it can also be applied by hand to an existing instance:
 --
---   docker exec -i bh-clickhouse-b clickhouse-client --multiquery < 01-schema.sql
+--   docker exec -i tbs-clickhouse-b clickhouse-client --multiquery < 01-schema.sql
 
 CREATE DATABASE IF NOT EXISTS thebooksaver_rt;
 

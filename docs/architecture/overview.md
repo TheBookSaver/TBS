@@ -64,7 +64,7 @@ flowchart TB
 
         ESYNC["<b>TBS.Services.ElasticSync</b><br/>dual watermark"]
         WEBAPI["<b>TBS.Web.Api</b><br/>BFF"]
-        WEB["<b>bh-web</b><br/>Next.js, ISR"]
+        WEB["<b>TBS.Web.Site</b><br/>Next.js, ISR"]
         NGINX["<b>nginx</b>"]
 
         CHB[("<b>ClickHouse B</b><br/>price_entries<br/>click_events")]
@@ -215,7 +215,7 @@ prices are read live from ClickHouse B by the product detail page. That is what
 makes eventual consistency acceptable here: a briefly stale sort key is
 harmless, a briefly stale displayed price is not.
 
-### 7. Serving - bh-web and TBS.Web.Api
+### 7. Serving - TBS.Web.Site and TBS.Web.Api
 
 nginx to Next.js to TBS.Web.Api. Pages are Server Components and ISR-cacheable, so
 a server render contains nothing visitor-specific - no region resolution, no

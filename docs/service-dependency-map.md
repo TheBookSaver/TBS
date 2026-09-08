@@ -37,8 +37,8 @@ Direction is relative to the service: **R** reads, **W** writes.
 | TBS.Services.ElasticSync | **frontend** | R (`core_products`, watermark) | | | R (`price_entries`) | W | | |
 | TBS.Services.CoreApi | backend | R (merchants) | | | | | | |
 | TBS.Web.Api | frontend | R (merchants, cached) | R/W | | R/W | R | | Frankfurter FX |
-| bh-web (Next.js) | frontend | | | | | | | TBS.Web.Api |
-| bh-web-migrator | frontend | | W (schema) | | | | | |
+| TBS.Web.Site (Next.js) | frontend | | | | | | | TBS.Web.Api |
+| TBS.Web.Migrations | frontend | | W (schema) | | | | | |
 | TBS.Admin | developer machine (WireGuard) | R/W | | | | | | TBS.Services.CoreApi |
 | TBS.Monitor | developer machine (WireGuard) | | | | | | | TBS.Services.CoreApi |
 

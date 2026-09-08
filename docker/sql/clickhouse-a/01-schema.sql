@@ -4,7 +4,7 @@
 -- time the container starts against an empty data volume. It is idempotent, so
 -- it can also be applied by hand to an existing instance:
 --
---   docker exec -i bh-clickhouse-a clickhouse-client --multiquery < 01-schema.sql
+--   docker exec -i tbs-clickhouse-a clickhouse-client --multiquery < 01-schema.sql
 --
 -- Previously there was no ClickHouse schema in the repo at all — the DDL lived
 -- only as documentation in TBS.DataAccess.ClickHouse/Schema/merchant_products.md

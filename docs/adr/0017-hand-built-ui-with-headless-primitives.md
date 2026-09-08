@@ -82,7 +82,7 @@ Two constraints bind regardless of which side of the line a component falls on:
 
 The detailed design programme this decision serves — tokens, page templates,
 component inventory, acceptance criteria — is recorded in
-`docs/The Book Saver-UI-UX-Package-Plan-30.08.2026.html`. That document is a plan and
+`docs/ui-ux-package-plan-30.08.2026.html`. That document is a plan and
 may change; this record is the part that should not.
 
 ## Consequences

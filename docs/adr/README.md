@@ -29,7 +29,7 @@ the part that stops a future change from silently undoing something deliberate.
 
 | # | Decision | Status |
 |---|---|---|
-| [0001](0001-monorepo-for-bhweb.md) | Keep TBS.Web in the existing monorepo | Accepted |
+| [0001](0001-monorepo-for-tbs-web.md) | Keep TBS.Web in the existing monorepo | Accepted |
 | [0002](0002-nextjs-with-dotnet-bff.md) | Next.js frontend with a .NET backend-for-frontend | Accepted |
 | [0003](0003-separate-user-database.md) | Separate PostgreSQL instance for user data | Accepted |
 | [0004](0004-identity-cookies-no-oidc.md) | ASP.NET Core Identity with cookies, no OIDC server | Accepted |

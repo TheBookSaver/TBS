@@ -71,18 +71,36 @@ services. Consistent with ADR-0022: no fourth box, no VMs.
 **Variants are pre-generated at ingest, never on request.** Three display sizes,
 fixed by the page design. On-the-fly and edge resizing are both rejected.
 
-**MozJPEG only, initially.** WebP is deferred, not rejected — it remains ~10-20%
-smaller than MozJPEG, and that margin is largest at thumbnail sizes, which is the
-dominant case. It is deferred because JPEG-only halves both storage and encode
-cost, and because keeping originals makes adding it a local re-encode pass rather
-than a re-crawl. Encoder settings are MozJPEG at quality 80-85, 4:2:0 chroma
-subsampling, progressive.
+**Format policy is tiered, matching the delivery split.** A blanket format
+choice cannot satisfy both ends of this catalogue: `docs/ui-ux-package-plan-30.08.2026.html`
+requires "AVIF/WebP" on the cover because **the cover is the LCP element**, while
+70M images make AVIF arithmetically impossible. Both are correct about different
+things, so the split follows the one already made for delivery.
 
-**AVIF is rejected outright.** Not on browser support, which is now adequate, but
-on encode cost: 20-50x slower than JPEG. Roughly 210M encodes for a full
-catalogue pass would take ~45 days on 16 dedicated cores, and any later format
-change means repeating that pass over stored originals. AVIF is the better format
-and does not survive contact with this catalogue size.
+| Tier | Scope | Formats |
+|---|---|---|
+| **Hot set** | The popular subset already destined for a commercial CDN — order thousands to ~50k products | AVIF + WebP + MozJPEG |
+| **Long tail** | Everything else | MozJPEG only |
+
+The hot set is affordable precisely because it is small: ~50k products at three
+sizes is ~150k AVIF encodes, which is hours rather than the ~45 days on 16
+dedicated cores that a full 210M-encode catalogue pass would take. It is also
+where LCP is *measurable* — at ~0.002 page views per product per month,
+optimising the tail optimises pages nobody loads.
+
+**Long-tail encoder settings:** MozJPEG at quality 80-85, 4:2:0 chroma
+subsampling, progressive. MozJPEG is ~5-15% smaller than stock libjpeg, which
+narrows but does not close WebP's ~10-20% advantage; the residual gap is
+accepted for the tail.
+
+**WebP for the long tail is deferred, not rejected.** Promoting it later is a
+local re-encode pass over stored originals, not a re-crawl. AVIF for the long
+tail is rejected outright on encode cost, and that is not expected to change at
+this catalogue size.
+
+**Promotion between tiers is a data-driven operation**, not a code change: a
+product entering the hot set gets its additional formats generated from the
+retained original.
 
 **Originals are retained.** They are what make the format and size decisions
 reversible without re-crawling merchants.
@@ -168,4 +186,7 @@ re-derived: ~70M unique covers, ~80 KB average original, ~4M image requests and
 month.
 
 Page design has not specified the three variant sizes. Nothing can be built until
-it does.
+it does. `docs/ui-ux-package-plan-30.08.2026.html` requires "correct `sizes`" and
+"explicit dimensions" on the `BookCover` component, and defines that component in
+its inventory — but states no pixel widths anywhere. The requirement is recorded;
+the numbers are not. That is the single outstanding input.
