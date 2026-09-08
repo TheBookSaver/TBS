@@ -76,10 +76,41 @@ Operating notes for the shared box:
 | Q2 | Elasticsearch **authentication and TLS** — both, auth only, or firewall alone? | Security ADR | vSwitch is an unencrypted VLAN, so service-level auth is doing real work. Recommendation: auth + TLS. Code cost is small (see below). |
 | Q3 | **ClickHouse B write volume** from TBS.Services.PriceCollector | Provisioning | The heaviest cross-box link. Measure before sizing the vSwitch. The one input that could invalidate D2. |
 | Q4 | Where does **CI** run? | Pipeline | No Proxmox host means no `ci-runner` VM. GitHub-hosted, or a runner on staging. Must not be either production box. |
-| Q5 | Are `bh.price-updates`, `bh.product-updates`, `bh.feed-ingested` vestigial? | Nothing, but affects how much Redpanda setup is warranted | Only `bh.correlation-done` has a live producer and consumer. |
+| Q5 | Are `tbs.price-updates`, `tbs.product-updates`, `tbs.feed-ingested` vestigial? | Nothing, but affects how much Redpanda setup is warranted | Only `tbs.correlation-done` has a live producer and consumer. |
 | Q6 | Should TBS.Admin get a **least-privilege PostgreSQL role**? | Security ADR | It holds direct catalogue credentials on a workstation. WireGuard fixes reachability, not credential exposure. |
 | Q7 | **Elasticsearch index size per `BookDocument`** has never been measured | Provisioning | At a projected 100M products the index is somewhere between 50 and 150 GB, and that range is the difference between a 64 GB and a 128 GB frontend box. Compose now defaults to 64g/31g heap, which is provisional. Measure by indexing ~100k real products and extrapolating — an afternoon's work that de-risks a hardware purchase. Same discipline as Q3. |
 | Q8 | Do the **staging box specifications** support both compose files? | Provisioning | Staging runs backend and frontend together. Production defaults total ~125 GB; staging must either override the limits downward or be sized accordingly. Q7 decides how far down is safe. |
+| Q9 | **Which canonical domain**, and one TLD or several? | Launch, not build | Deferred deliberately. Nothing is blocked: the site reads `NEXT_PUBLIC_SITE_URL` (compose: `SITE_URL`), and the code falls back to `http://localhost:3000` for development only, so production must set it explicitly. See the note below before deciding. |
+
+### Q9 background: TLDs and canonicalisation
+
+The proposal considered was `.com`, `.ie`, `.eu` and `.co.uk`, each serving the
+site, all canonical to `.com`. It is technically possible but self-defeating: a
+canonical tag tells Google to index the target instead, so `.ie` would be crawled
+and then dropped in favour of `.com` and would **essentially never appear in Irish
+search results** - which is the main reason to own a `.ie` at all. That is the
+cost of four domains for the search visibility of one.
+
+Making `.ie` genuinely rank in Ireland requires the opposite arrangement: each
+TLD self-canonical, tied together with `hreflang`. ADR-0006 explicitly rejected
+that ("No country segment, no `hreflang`, no locale subdomains"), and at ~100M
+products four TLDs means ~400M URLs on a site Google already cannot crawl in
+full - see the crawl-budget reasoning in ADR-0028's notes.
+
+What ADR-0006 already provides is the substance: region personalisation from a
+CDN country header plus the `tbs_region` cookie, so Irish visitors get EUR, Irish
+merchants and Irish shipping on a single canonical URL. The TLD would be a
+cosmetic layer on top of that.
+
+**Recommendation on record:** one canonical domain, with `.ie`, `.co.uk` and
+`.eu` registered defensively and 301-redirected to it. Prefer `.com` as the
+primary even for an Ireland-first launch, because `.eu` and `.co.uk` are already
+anticipated and migrating `.ie` to `.com` later is a full domain migration with a
+real ranking dip, whereas launching on `.com` costs only a slight local trust
+signal. `.ie` also carries registration restrictions.
+
+Choosing to serve multiple TLDs would supersede ADR-0006 and needs its own ADR
+rather than a configuration change.
 
 ## Known defects found during this work
 
@@ -246,8 +277,8 @@ Specific divergences:
   writes it. `ProductOfferRepository` explicitly avoids joining it because "its
   presence in the `thebooksaver_rt` database is not guaranteed". **Dropped
   2026-09-04.**
-- **Three Redpanda topics** (`bh.price-updates`, `bh.product-updates`,
-  `bh.feed-ingested`) have no producer or consumer. Only `bh.correlation-done`
+- **Three Redpanda topics** (`tbs.price-updates`, `tbs.product-updates`,
+  `tbs.feed-ingested`) have no producer or consumer. Only `tbs.correlation-done`
   is live.
 - **Full-rescan cycles** in TBS.Services.MerchantFeed and TBS.Services.LakeProcessor, both flagged
   in-source as revisit-when-volume-demands.

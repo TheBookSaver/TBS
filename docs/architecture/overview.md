@@ -56,7 +56,7 @@ flowchart TB
 
         CHA[("<b>ClickHouse A</b> - raw lake<br/>merchant_products<br/>product_core_mapping")]
         PGCAT[("<b>PostgreSQL thebooksaver</b> - curated<br/>merchant_product_listings<br/>core_products, watermarks")]
-        RP{{"<b>Redpanda</b><br/>bh.correlation-done"}}
+        RP{{"<b>Redpanda</b><br/>tbs.correlation-done"}}
     end
 
     subgraph FRONTEND["FRONTEND BOX"]
@@ -87,7 +87,7 @@ flowchart TB
 
     PGCAT ==>|"pending listings"| CORR
     CORR ==>|"core_products, decisions"| PGCAT
-    CORR -->|"bh.correlation-done"| RP
+    CORR -->|"tbs.correlation-done"| RP
 
     RP -->|"consume"| CSYNC
     PGCAT -.->|"catch-up scan"| CSYNC
@@ -171,14 +171,14 @@ CreateNew, or leave Pending for an operator.
 
 Anything no algorithm could decide falls back to CreateNew.
 
-Results are published to Redpanda `bh.correlation-done`.
+Results are published to Redpanda `tbs.correlation-done`.
 
 ### 4. TBS.Services.CorrelationSync - correlation results back into the lake
 
 Two concurrent paths into **ClickHouse A** `product_core_mapping`
 (ReplacingMergeTree, so the newest `mapped_at` wins):
 
-1. **Event-driven** - consumes `bh.correlation-done`. Handles first-time
+1. **Event-driven** - consumes `tbs.correlation-done`. Handles first-time
    correlations and operator corrections alike.
 2. **Catch-up scan** every 5 minutes - reads correlated listings from PostgreSQL
    and upserts them, covering any missed event.
@@ -293,9 +293,9 @@ TBS.Services.CorrelationSync, TBS.Services.PriceCollector and TBS.Services.Elast
 **Not yet verified:** the exact ClickHouse A and B table definitions against
 `docker/sql/`, and TBS.Services.CoreApi's controller-level datastore usage.
 
-**Known gap:** `bh.price-updates`, `bh.product-updates` and `bh.feed-ingested`
+**Known gap:** `tbs.price-updates`, `tbs.product-updates` and `tbs.feed-ingested`
 are declared in `TBS.DataModel/Messaging/Topics.cs` with no producer or consumer
-found. Only `bh.correlation-done` is live. Either vestigial, or an unfinished
+found. Only `tbs.correlation-done` is live. Either vestigial, or an unfinished
 event-driven design.
 
 **Known limitations recorded in source:** TBS.Services.MerchantFeed refeeds fully each

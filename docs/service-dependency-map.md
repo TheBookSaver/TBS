@@ -32,8 +32,8 @@ Direction is relative to the service: **R** reads, **W** writes.
 | TBS.Services.MerchantFeed | backend | R (merchants, feeds) | | W (`merchant_products`) | | | | Merchant feeds |
 | TBS.Services.LakeProcessor | backend | R (rules) + W (`merchant_product_listings`) | | R (raw) | | | | |
 | TBS.Services.PriceCollector | backend | R/W (2 watermarks) | | R (JOIN `product_core_mapping`) | W (`price_entries`) | | | |
-| TBS.Services.Correlation | backend | R/W (`core_products`, listings) | | | | | W `bh.correlation-done` | |
-| TBS.Services.CorrelationSync | backend | R (catch-up) + R/W (watermark) | | W (`product_core_mapping`) | | | R `bh.correlation-done` | |
+| TBS.Services.Correlation | backend | R/W (`core_products`, listings) | | | | | W `tbs.correlation-done` | |
+| TBS.Services.CorrelationSync | backend | R (catch-up) + R/W (watermark) | | W (`product_core_mapping`) | | | R `tbs.correlation-done` | |
 | TBS.Services.ElasticSync | **frontend** | R (`core_products`, watermark) | | | R (`price_entries`) | W | | |
 | TBS.Services.CoreApi | backend | R (merchants) | | | | | | |
 | TBS.Web.Api | frontend | R (merchants, cached) | R/W | | R/W | R | | Frankfurter FX |
@@ -104,15 +104,15 @@ likelihood. Tracked as a separate fix.
 
 | Topic | Producer | Consumer |
 |---|---|---|
-| `bh.correlation-done` | TBS.Services.Correlation | TBS.Services.CorrelationSync |
-| `bh.price-updates` | TBS.Services.CorrelationSync *(unverified)* | None found |
-| `bh.product-updates` | None found | None found |
-| `bh.feed-ingested` | None found | None found |
+| `tbs.correlation-done` | TBS.Services.Correlation | TBS.Services.CorrelationSync |
+| `tbs.price-updates` | TBS.Services.CorrelationSync *(unverified)* | None found |
+| `tbs.product-updates` | None found | None found |
+| `tbs.feed-ingested` | None found | None found |
 
 Three of the four topics declared in `TBS.DataModel/Messaging/Topics.cs` have no
 discoverable consumer. TBS.Services.ElasticSync is watermark-driven from PostgreSQL and
-ClickHouse, not Kafka-driven, despite `bh.price-updates` and
-`bh.product-updates` appearing to be intended for it. Either the topics are
+ClickHouse, not Kafka-driven, despite `tbs.price-updates` and
+`tbs.product-updates` appearing to be intended for it. Either the topics are
 vestigial or an intended migration was left unfinished. Unresolved, and out of
 scope for the environment build-out — but Redpanda's placement on the backend
 box should not be read as evidence that it is load-bearing.
@@ -126,7 +126,7 @@ TBS.Services.ElasticSync; plus `OutController`, `MerchantDirectory`,
 and `docker-compose.prod.yml`.
 
 Not yet verified: ClickHouse table definitions against `docker/sql/`,
-TBS.Services.CoreApi's controller-level datastore usage, and the `bh.price-updates`
+TBS.Services.CoreApi's controller-level datastore usage, and the `tbs.price-updates`
 producer.
 
 Several services list connection strings for stores they do not use —

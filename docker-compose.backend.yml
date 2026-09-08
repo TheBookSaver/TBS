@@ -135,7 +135,7 @@ services:
     networks: [backend]
 
   # ── Redpanda: correlation events ─────────────────────────────────────────────
-  # Backend-local. Only bh.correlation-done has a live producer and consumer
+  # Backend-local. Only tbs.correlation-done has a live producer and consumer
   # (buildout log Q5), so this is deliberately a single node.
   redpanda:
     <<: *datastore-hardening
