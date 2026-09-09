@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using TBS.DataAccess.PostgreSQL;
 using TBS.DataModel;
 using TBS.DataModel.Models.Merchant;
@@ -14,8 +15,8 @@ namespace TBS.FeedEngine.Providers;
 /// merchant's selected <see cref="FeedSchema"/> rather than being hardcoded per merchant.
 /// </summary>
 public class AmazonProvider(
-    HttpFeedSource source,
-    XmlFeedParser parser,
+    IFeedSource source,
+    [FromKeyedServices(FeedFormats.Xml)] IFeedParser parser,
     IMerchantFeedRepository feedRepository,
     IFeedSchemaRepository schemaRepository) : IMerchantProvider
 {

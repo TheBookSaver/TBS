@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using TBS.DataAccess.PostgreSQL;
 using TBS.DataModel;
 using TBS.DataModel.Models.Merchant;
@@ -15,8 +16,8 @@ namespace TBS.FeedEngine.Providers;
 /// not from this class, so the same schema can be reused across any number of merchants.
 /// </summary>
 public class GoogleShoppingProvider(
-    HttpFeedSource source,
-    XmlFeedParser parser,
+    IFeedSource source,
+    [FromKeyedServices(FeedFormats.Xml)] IFeedParser parser,
     IMerchantFeedRepository feedRepository,
     IFeedSchemaRepository schemaRepository) : IMerchantProvider
 {

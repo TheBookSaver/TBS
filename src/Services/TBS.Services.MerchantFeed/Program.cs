@@ -25,13 +25,18 @@ builder.Services.AddSingleton<IFeedSchemaRepository, FeedSchemaRepository>();
 
 // Feed engine: source, format parsers, per-ProviderType providers, and the
 // registry that resolves a provider from a feed's ProviderType.
-builder.Services.AddHttpClient<HttpFeedSource>(client =>
+builder.Services.AddHttpClient<IFeedSource, HttpFeedSource>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(60);
 });
-builder.Services.AddSingleton<XmlFeedParser>();
-builder.Services.AddSingleton<CsvFeedParser>();
-builder.Services.AddSingleton<JsonFeedParser>();
+
+// Parsers are keyed by feed format. Three implementations share IFeedParser, so
+// an unkeyed registration would leave each provider taking whichever happened to
+// be registered last rather than the one it needs.
+builder.Services.AddKeyedSingleton<IFeedParser, XmlFeedParser>(FeedFormats.Xml);
+builder.Services.AddKeyedSingleton<IFeedParser, CsvFeedParser>(FeedFormats.Csv);
+builder.Services.AddKeyedSingleton<IFeedParser, JsonFeedParser>(FeedFormats.Json);
+
 builder.Services.AddSingleton<IMerchantProvider, GoogleShoppingProvider>();
 builder.Services.AddSingleton<IMerchantProvider, GenericCsvProvider>();
 builder.Services.AddSingleton<IMerchantProvider, AmazonProvider>();

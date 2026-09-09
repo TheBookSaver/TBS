@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using TBS.DataAccess.PostgreSQL;
 using TBS.DataModel;
 using TBS.DataModel.Models.Merchant;
@@ -15,8 +16,8 @@ namespace TBS.FeedEngine.Providers;
 /// so multiple merchants can share the same CSV schema.
 /// </summary>
 public class GenericCsvProvider(
-    HttpFeedSource source,
-    CsvFeedParser parser,
+    IFeedSource source,
+    [FromKeyedServices(FeedFormats.Csv)] IFeedParser parser,
     IMerchantFeedRepository feedRepository,
     IFeedSchemaRepository schemaRepository) : IMerchantProvider
 {

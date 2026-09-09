@@ -1,0 +1,257 @@
+﻿# The Book Saver - local application tier, for seeing a feed rendered in a browser.
+#
+# Layered on top of docker-compose.yml, which provides the datastores only.
+# Always pass both files, base first:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
+#
+# Why a separate file rather than reusing docker-compose.backend.yml or
+# .frontend.yml: those pin every service to a published ghcr.io image *digest*
+# (`${MERCHANTFEED_DIGEST:?...}`) because production deploys the exact artefact
+# that was tested, per ADR-0016. That is correct for production and useless
+# locally, where the whole point is to run the code currently in the working
+# tree. This file builds from the local Dockerfiles instead.
+#
+# See docs/end-to-end-walkthrough.md.
+
+services:
+
+  # â”€â”€ Datastore overrides for Docker Desktop â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  # ClickHouse's stock config listens on `::`. Docker Desktop's Linux VM has
+  # IPv6 disabled, so every listener fails and the container sits Up-but-
+  # unhealthy with nothing bound to 8123. Mounting an IPv4 listen_host fixes it.
+  # Not needed on the Debian production hosts, which is why it lives here rather
+  # than in docker-compose.yml.
+  clickhouse-a:
+    volumes:
+      - ./docker/config/clickhouse/listen-ipv4.xml:/etc/clickhouse-server/config.d/listen-ipv4.xml:ro
+    # The base health check probes `localhost`, which resolves to ::1 first.
+    # With the server bound to IPv4 only, that is refused and the container
+    # never becomes healthy even though it is serving perfectly well.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8123/ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  clickhouse-b:
+    volumes:
+      - ./docker/config/clickhouse/listen-ipv4.xml:/etc/clickhouse-server/config.d/listen-ipv4.xml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8123/ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # â”€â”€ The merchant feed under test â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  # Serves docker/fixtures/feed/feed.xml over HTTP so MerchantFeed fetches it
+  # through the real HttpFeedSource, rather than being handed a local file. If
+  # the feed were mounted into the worker instead, the fetch path â€” URL
+  # building, HTTP status handling, retries â€” would go completely untested.
+  feed-fixture:
+    image: nginx:1.27-alpine
+    container_name: ${STACK:-tbs}-feed-fixture
+    volumes:
+      - ./docker/fixtures/feed:/usr/share/nginx/html:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost/fixture-books.xml >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # â”€â”€ Schema migrations: one-shot, never part of `up` â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  # Behind a profile so a routine `up -d` cannot silently change the schema,
+  # matching how docker-compose.backend.yml guards the same job:
+  #   docker compose -f docker-compose.yml -f docker-compose.local.yml --profile migrate run --rm migrator
+  migrator:
+    build:
+      context: .
+      dockerfile: src/Tools/TBS.Tools.Migrator/Dockerfile
+    container_name: ${STACK:-tbs}-migrator
+    profiles: [migrate]
+    restart: "no"
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=TBSUser01;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}"
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  # Identity tables for TBS.Web.Api. Also profile-guarded.
+  web-migrations:
+    build:
+      context: .
+      dockerfile: src/Web/TBS.Web.Migrations/Dockerfile
+    container_name: ${STACK:-tbs}-web-migrations
+    profiles: [migrate]
+    restart: "no"
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      # The code reads ConnectionStrings:UsersDb â€” see
+      # TBS.Web.Identity/IdentityServiceCollectionExtensions.cs, which throws
+      # "Connection string 'UsersDb' not found." for any other name.
+      ConnectionStrings__UsersDb: "Host=postgres-users;Port=5432;Database=thebooksaver_users;Username=TBSUser01;Password=${POSTGRES_USERS_PASSWORD:?set POSTGRES_USERS_PASSWORD in .env}"
+    depends_on:
+      postgres-users: {condition: service_healthy}
+
+  # â”€â”€ Ingestion: feed â†’ ClickHouse A â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  merchant-feed:
+    build:
+      context: .
+      dockerfile: src/Services/TBS.Services.MerchantFeed/Dockerfile
+    container_name: ${STACK:-tbs}-merchant-feed
+    restart: unless-stopped
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=TBSUser01;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}"
+      ConnectionStrings__ClickHouseA: "Host=clickhouse-a;Port=8123;Database=thebooksaver;Password=${CLICKHOUSE_A_PASSWORD:?set CLICKHOUSE_A_PASSWORD in .env}"
+      # Poll fast locally: the demo should not wait out a production interval.
+      Worker__PollIntervalSeconds: "15"
+      Worker__StartupDelaySeconds: "5"
+    depends_on:
+      postgres: {condition: service_healthy}
+      clickhouse-a: {condition: service_healthy}
+      feed-fixture: {condition: service_healthy}
+
+  # â”€â”€ Correlation: merchant products â†’ core products â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  # Promotion: ClickHouse A raw rows -> PostgreSQL core_product_candidates.
+  # The missing link between ingestion and correlation. Correlation reads
+  # candidates out of PostgreSQL and nothing else puts them there, so without
+  # this the catalogue stays empty and every later stage looks broken for the
+  # wrong reason.
+  lake-processor:
+    build:
+      context: .
+      dockerfile: src/Services/TBS.Services.LakeProcessor/Dockerfile
+    container_name: ${STACK:-tbs}-lake-processor
+    restart: unless-stopped
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=TBSUser01;Password=${POSTGRES_PASSWORD}"
+      ConnectionStrings__ClickHouseA: "Host=clickhouse-a;Port=8123;Database=thebooksaver;Password=${CLICKHOUSE_A_PASSWORD}"
+      ConnectionStrings__ClickHouseB: "Host=clickhouse-b;Port=8123;Database=thebooksaver_rt;Password=${CLICKHOUSE_B_PASSWORD}"
+      Worker__PollIntervalSeconds: "15"
+    depends_on:
+      postgres: {condition: service_healthy}
+      clickhouse-a: {condition: service_healthy}
+      clickhouse-b: {condition: service_healthy}
+
+  correlation:
+    build:
+      context: .
+      dockerfile: src/Services/TBS.Services.Correlation/Dockerfile
+    container_name: ${STACK:-tbs}-correlation
+    restart: unless-stopped
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=TBSUser01;Password=${POSTGRES_PASSWORD}"
+      ConnectionStrings__ClickHouseA: "Host=clickhouse-a;Port=8123;Database=thebooksaver;Password=${CLICKHOUSE_A_PASSWORD}"
+      Kafka__BootstrapServers: "redpanda:29092"
+      Worker__PollIntervalSeconds: "15"
+    depends_on:
+      postgres: {condition: service_healthy}
+      clickhouse-a: {condition: service_healthy}
+      redpanda: {condition: service_healthy}
+
+  correlation-sync:
+    build:
+      context: .
+      dockerfile: src/Services/TBS.Services.CorrelationSync/Dockerfile
+    container_name: ${STACK:-tbs}-correlation-sync
+    restart: unless-stopped
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=TBSUser01;Password=${POSTGRES_PASSWORD}"
+      ConnectionStrings__ClickHouseA: "Host=clickhouse-a;Port=8123;Database=thebooksaver;Password=${CLICKHOUSE_A_PASSWORD}"
+      Kafka__BootstrapServers: "redpanda:29092"
+      Worker__PollIntervalSeconds: "15"
+    depends_on:
+      postgres: {condition: service_healthy}
+      clickhouse-a: {condition: service_healthy}
+      redpanda: {condition: service_healthy}
+
+  # â”€â”€ Prices: ClickHouse A â†’ ClickHouse B â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  # Without this the site renders books with no offers, which is the one thing
+  # a price-comparison page cannot usefully show.
+  price-collector:
+    build:
+      context: .
+      dockerfile: src/Services/TBS.Services.PriceCollector/Dockerfile
+    container_name: ${STACK:-tbs}-price-collector
+    restart: unless-stopped
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=TBSUser01;Password=${POSTGRES_PASSWORD}"
+      ConnectionStrings__ClickHouseA: "Host=clickhouse-a;Port=8123;Database=thebooksaver;Password=${CLICKHOUSE_A_PASSWORD}"
+      ConnectionStrings__ClickHouseB: "Host=clickhouse-b;Port=8123;Database=thebooksaver_rt;Password=${CLICKHOUSE_B_PASSWORD:?set CLICKHOUSE_B_PASSWORD in .env}"
+      Worker__PollIntervalSeconds: "15"
+    depends_on:
+      postgres: {condition: service_healthy}
+      clickhouse-a: {condition: service_healthy}
+      clickhouse-b: {condition: service_healthy}
+
+  # â”€â”€ Search index: ClickHouse B â†’ Elasticsearch â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  elastic-sync:
+    build:
+      context: .
+      dockerfile: src/Services/TBS.Services.ElasticSync/Dockerfile
+    container_name: ${STACK:-tbs}-elastic-sync
+    restart: unless-stopped
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=TBSUser01;Password=${POSTGRES_PASSWORD}"
+      ConnectionStrings__ClickHouseB: "Host=clickhouse-b;Port=8123;Database=thebooksaver_rt;Password=${CLICKHOUSE_B_PASSWORD}"
+      # Elasticsearch:Url, NOT ConnectionStrings:Elasticsearch â€” see
+      # TBS.DataAccess.Elastic/ElasticClientFactory.cs. The wrong name fails
+      # silently by falling back to http://localhost:9200 inside the container.
+      Elasticsearch__Url: "http://elasticsearch:9200"
+      Worker__PollIntervalSeconds: "15"
+    depends_on:
+      clickhouse-b: {condition: service_healthy}
+      elasticsearch: {condition: service_healthy}
+
+  # â”€â”€ The BFF â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  web-api:
+    build:
+      context: .
+      dockerfile: src/Web/TBS.Web.Api/Dockerfile
+    container_name: ${STACK:-tbs}-web-api
+    restart: unless-stopped
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=TBSUser01;Password=${POSTGRES_PASSWORD}"
+      ConnectionStrings__ClickHouseB: "Host=clickhouse-b;Port=8123;Database=thebooksaver_rt;Password=${CLICKHOUSE_B_PASSWORD}"
+      ConnectionStrings__UsersDb: "Host=postgres-users;Port=5432;Database=thebooksaver_users;Username=TBSUser01;Password=${POSTGRES_USERS_PASSWORD}"
+      Elasticsearch__Url: "http://elasticsearch:9200"
+      ClickTracking__IpHashSecret: ${CLICK_TRACKING_IP_HASH_SECRET:?set CLICK_TRACKING_IP_HASH_SECRET in .env}
+    ports:
+      # Exposed so the API can be curled directly when the page looks wrong and
+      # the question is whether the data or the rendering is at fault.
+      - "8080:8080"
+    depends_on:
+      clickhouse-b: {condition: service_healthy}
+      elasticsearch: {condition: service_healthy}
+      postgres-users: {condition: service_healthy}
+
+  # â”€â”€ The site â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  web-site:
+    build:
+      # Repository root, not the project directory: the Dockerfile copies
+      # paths like src/Web/TBS.Web.Site/package.json, so a narrower context
+      # cannot resolve them.
+      context: .
+      dockerfile: src/Web/TBS.Web.Site/Dockerfile
+    container_name: ${STACK:-tbs}-web-site
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      # The variable src/lib/api/client.ts actually reads. A wrong name here
+      # fails silently: it falls back to http://127.0.0.1:5000 and every
+      # server-side fetch dies inside the container.
+      TBS_WEB_API_INTERNAL_URL: "http://web-api:8080"
+      NEXT_PUBLIC_SITE_URL: "http://localhost:8090"
+    ports:
+      - "8090:3000"
+    depends_on:
+      web-api: {condition: service_started}

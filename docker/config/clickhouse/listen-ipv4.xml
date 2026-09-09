@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!--
+  Force ClickHouse to listen on IPv4.
+
+  The stock config listens on `::`, relying on an IPv6 socket also accepting
+  IPv4. Docker Desktop's Linux VM has IPv6 disabled, so every listener fails
+  with "Address family for hostname not supported" — including the HTTP port
+  8123. The server process still starts, which is what makes this confusing:
+  the container is Up, nothing has crashed, and yet the health check gets
+  connection refused because nothing is bound.
+
+  Local development only. Production runs on Debian hosts with IPv6 available,
+  where the stock config is correct and this override is not mounted.
+-->
+<clickhouse>
+    <listen_host>0.0.0.0</listen_host>
+</clickhouse>

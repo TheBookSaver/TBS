@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    End-to-end walking skeleton.
+
+    This project deliberately breaks the "tests/ mirrors src/" rule described in
+    tests/Directory.Build.props, because what it exercises belongs to no single
+    src project: a feed is read by TBS.FeedEngine, handed to the
+    TBS.DataAccess.ClickHouse storage contract, and finally projected into the
+    TBS.Web.Contracts DTOs that TBS.Web.Site renders. Filing it under any one of
+    those would misrepresent its scope, so it sits in its own EndToEnd folder.
+
+    It stays fast and Docker-free: only the I/O edges are faked.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Libraries\TBS.FeedEngine\TBS.FeedEngine.csproj" />
+    <ProjectReference Include="..\..\..\src\Libraries\TBS.DataAccess.ClickHouse\TBS.DataAccess.ClickHouse.csproj" />
+    <ProjectReference Include="..\..\..\src\Web\TBS.Web.Contracts\TBS.Web.Contracts.csproj" />
+  </ItemGroup>
+
+  <!--
+    Feed fixtures are read from disk at run time rather than embedded, so that a
+    failing assertion can be diagnosed by opening the same file the test read.
+  -->
+  <ItemGroup>
+    <None Include="Fixtures\*.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

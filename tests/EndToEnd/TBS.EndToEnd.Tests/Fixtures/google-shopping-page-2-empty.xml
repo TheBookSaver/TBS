@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fake Google Shopping feed, page 2: a well-formed channel with no items.
+
+  This is how a paginated merchant feed signals it has been exhausted, and it is
+  the termination condition PagedFeedReader is expected to honour. Kept as a
+  separate fixture so the walking-skeleton test proves the reader stops because
+  the feed said so, not because a page ceiling cut it short.
+-->
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Fixture Books - Product Feed</title>
+    <link>https://fixture-books.example.com</link>
+    <description>Synthetic feed used by the end-to-end walking skeleton test.</description>
+  </channel>
+</rss>

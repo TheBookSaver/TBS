@@ -1,0 +1,80 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fake Google Shopping (RSS 2.0 + g: namespace) merchant feed, page 1.
+
+  Deliberately mirrors the canonical built-in schema seeded by
+  M0006_UpdateFeedSchemaFieldMappings: item_path "//channel/item" with the
+  g:-prefixed field locators. If that migration's mappings change, this fixture
+  is what should fail first.
+
+  The three items exercise distinct parser paths rather than repeating one shape:
+    FIX-0001 - the ordinary case, plus g:product_detail capture
+    FIX-0002 - a sale price lower than price
+    FIX-0003 - out of stock, no sale price, no g:adult, no product_detail
+-->
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Fixture Books - Product Feed</title>
+    <link>https://fixture-books.example.com</link>
+    <description>Synthetic feed used by the end-to-end walking skeleton test.</description>
+
+    <item>
+      <g:id>FIX-0001</g:id>
+      <g:title>The Pragmatic Programmer</g:title>
+      <g:description>Your journey to mastery, 20th anniversary edition.</g:description>
+      <g:link>https://fixture-books.example.com/p/FIX-0001</g:link>
+      <g:image_link>https://cdn.fixture-books.example.com/covers/FIX-0001.jpg</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>41.99 GBP</g:price>
+      <g:gtin>9780306406157</g:gtin>
+      <g:mpn>0306406152</g:mpn>
+      <g:brand>Addison-Wesley</g:brand>
+      <g:condition>new</g:condition>
+      <g:adult>no</g:adult>
+      <g:google_product_category>Media &gt; Books</g:google_product_category>
+      <g:product_type>Computing &gt; Software Engineering</g:product_type>
+      <g:item_group_id>PP-20TH</g:item_group_id>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>David Thomas</g:attribute_value>
+      </g:product_detail>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Publisher</g:attribute_name>
+        <g:attribute_value>Addison-Wesley Professional</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+    <item>
+      <g:id>FIX-0002</g:id>
+      <g:title>Refactoring</g:title>
+      <g:description>Improving the design of existing code.</g:description>
+      <g:link>https://fixture-books.example.com/p/FIX-0002</g:link>
+      <g:image_link>https://cdn.fixture-books.example.com/covers/FIX-0002.jpg</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>47.99 GBP</g:price>
+      <g:sale_price>35.50 GBP</g:sale_price>
+      <g:gtin>9780134757599</g:gtin>
+      <g:brand>Addison-Wesley</g:brand>
+      <g:condition>new</g:condition>
+      <g:adult>no</g:adult>
+      <g:google_product_category>Media &gt; Books</g:google_product_category>
+      <g:product_type>Computing &gt; Software Engineering</g:product_type>
+    </item>
+
+    <item>
+      <g:id>FIX-0003</g:id>
+      <g:title>Grokking Algorithms</g:title>
+      <g:description>An illustrated guide for programmers and other curious people.</g:description>
+      <g:link>https://fixture-books.example.com/p/FIX-0003</g:link>
+      <g:image_link>https://cdn.fixture-books.example.com/covers/FIX-0003.jpg</g:image_link>
+      <g:availability>out of stock</g:availability>
+      <g:price>29.99 GBP</g:price>
+      <g:gtin>9781617294136</g:gtin>
+      <g:brand>Manning</g:brand>
+      <g:condition>new</g:condition>
+      <g:google_product_category>Media &gt; Books</g:google_product_category>
+    </item>
+  </channel>
+</rss>

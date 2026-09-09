@@ -51,6 +51,9 @@
 	<Folder Name="/tests/Common/">
 		<Project Path="tests/Common/TBS.Common.Tests/TBS.Common.Tests.csproj" />
 	</Folder>
+	<Folder Name="/tests/EndToEnd/">
+		<Project Path="tests/EndToEnd/TBS.EndToEnd.Tests/TBS.EndToEnd.Tests.csproj" />
+	</Folder>
 	<Folder Name="/tests/Foundation/">
 		<Project Path="tests/Foundation/TBS.ServiceDefaults.Tests/TBS.ServiceDefaults.Tests.csproj" />
 		<Project Path="tests/Foundation/TBS.Workers.Tests/TBS.Workers.Tests.csproj" />

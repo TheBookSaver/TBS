@@ -1,4 +1,4 @@
-# The Book Saver - local development stack.
+﻿# The Book Saver - local development stack.
 #
 # Passwords come from the environment. Copy .env.example to .env and fill it in;
 # .env is gitignored. The legacy compose file inlined "changeme" everywhere,
@@ -6,7 +6,7 @@
 # password could be committed. See docs/configuration.md.
 
 services:
-  # ── PostgreSQL: operational ────────────────────────────────────────────
+  # â”€â”€ PostgreSQL: operational â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   # Core products, merchant listings, promotion rules, correlation settings,
   # contributors, and the service_watermarks keyset cursors.
   postgres:
@@ -14,7 +14,7 @@ services:
     container_name: ${STACK:-tbs}-postgres
     environment:
       POSTGRES_DB: thebooksaver
-      POSTGRES_USER: tbs
+      POSTGRES_USER: TBSUser01
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
@@ -22,12 +22,12 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tbs -d thebooksaver"]
+      test: ["CMD-SHELL", "pg_isready -U TBSUser01 -d thebooksaver"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # ── PostgreSQL: identity ───────────────────────────────────────────────
+  # â”€â”€ PostgreSQL: identity â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   # A separate instance rather than a schema: the website's user data has a
   # different blast radius from the catalogue, and keeping them apart means a
   # compromise of the public site cannot read merchant or pricing data.
@@ -36,7 +36,7 @@ services:
     container_name: ${STACK:-tbs}-postgres-users
     environment:
       POSTGRES_DB: thebooksaver_users
-      POSTGRES_USER: tbsweb
+      POSTGRES_USER: TBSUser01
       POSTGRES_PASSWORD: ${POSTGRES_USERS_PASSWORD:?set POSTGRES_USERS_PASSWORD in .env}
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
@@ -44,12 +44,12 @@ services:
     volumes:
       - postgres_users_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tbsweb -d thebooksaver_users"]
+      test: ["CMD-SHELL", "pg_isready -U TBSUser01 -d thebooksaver_users"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # ── PostgreSQL: OpenLibrary reference data ─────────────────────────────
+  # â”€â”€ PostgreSQL: OpenLibrary reference data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   # New in the rebuild. Holds the imported Open Library dump, used as an
   # authority source for contributor anchoring (contributors.openlibrary_key).
   #
@@ -63,7 +63,7 @@ services:
     container_name: ${STACK:-tbs}-postgres-openlibrary
     environment:
       POSTGRES_DB: thebooksaver_openlibrary
-      POSTGRES_USER: tbsol
+      POSTGRES_USER: TBSUser01
       POSTGRES_PASSWORD: ${POSTGRES_OPENLIBRARY_PASSWORD:?set POSTGRES_OPENLIBRARY_PASSWORD in .env}
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
@@ -71,12 +71,12 @@ services:
     volumes:
       - postgres_openlibrary_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tbsol -d thebooksaver_openlibrary"]
+      test: ["CMD-SHELL", "pg_isready -U TBSUser01 -d thebooksaver_openlibrary"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # ── ClickHouse A: raw catalogue and correlation mapping ────────────────
+  # â”€â”€ ClickHouse A: raw catalogue and correlation mapping â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   clickhouse-a:
     image: clickhouse/clickhouse-server:24.3-alpine
     container_name: ${STACK:-tbs}-clickhouse-a
@@ -98,7 +98,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # ── ClickHouse B: real-time prices and clicks ──────────────────────────
+  # â”€â”€ ClickHouse B: real-time prices and clicks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   clickhouse-b:
     image: clickhouse/clickhouse-server:24.3-alpine
     container_name: ${STACK:-tbs}-clickhouse-b
@@ -118,7 +118,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # ── Elasticsearch: public search index ─────────────────────────────────
+  # â”€â”€ Elasticsearch: public search index â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   elasticsearch:
     image: elasticsearch:8.13.4
     container_name: ${STACK:-tbs}-elasticsearch
@@ -136,7 +136,7 @@ services:
       timeout: 10s
       retries: 5
 
-  # ── Redpanda: correlation events ───────────────────────────────────────
+  # â”€â”€ Redpanda: correlation events â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   redpanda:
     image: redpandadata/redpanda:v24.1.13
     container_name: ${STACK:-tbs}-redpanda

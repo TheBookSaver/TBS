@@ -14,4 +14,15 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" />
   </ItemGroup>
+
+  <!--
+    Program.cs loads appsettings.json with optional: false. The console SDK,
+    unlike the Web SDK, does not include it automatically, so it never reached
+    the published image and the container failed on startup. Same defect as
+    TBS.Tools.Migrator; the services are unaffected because they use
+    Microsoft.NET.Sdk.Web.
+  -->
+  <ItemGroup>
+    <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

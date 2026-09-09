@@ -342,6 +342,14 @@ public class MerchantProductRepository(
                 SellRank              = reader.GetInt32(19),
                 SubMerchantCount      = reader.GetInt32(20),
                             IngestedAt            = reader.GetDateTime(21),
-                            CoreProductId         = reader.IsDBNull(22) ? 0L : (long)(ulong)reader.GetValue(22),
+                            // product_core_mapping.core_product_id is Int64 (see
+                            // docker/sql/clickhouse-a/01-schema.sql). Unboxing it as
+                            // ulong threw InvalidCastException on every row, killing
+                            // LakeProcessor's promotion cycle outright — boxed values
+                            // can only be unboxed to their exact type. The UInt64
+                            // assumption most likely came from the neighbouring
+                            // materialised `id UInt64` column. Convert rather than
+                            // cast, so either signedness is tolerated.
+                            CoreProductId         = reader.IsDBNull(22) ? 0L : Convert.ToInt64(reader.GetValue(22)),
                         };
                 }

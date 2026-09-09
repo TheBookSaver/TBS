@@ -20,4 +20,16 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Libraries\TBS.DataModel\TBS.DataModel.csproj" />
   </ItemGroup>
+
+  <!--
+    Program.cs loads appsettings.json with optional: false. The console SDK,
+    unlike the Web SDK, does not include it automatically, so it was never
+    copied to the output or the published image: the container failed on
+    startup with "The configuration file 'appsettings.json' was not found".
+    It only appeared to work when run from the project directory, where the
+    file happened to be in the working directory.
+  -->
+  <ItemGroup>
+    <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -97,7 +97,7 @@ public class XmlFeedParser : IFeedParser
                 : null;
 
         var (price, currency) = ParsePriceAndCurrency(Get("price"));
-        var (salePrice, _) = ParsePriceAndCurrency(Get("sale_price"));
+        var salePrice = ParseOptionalPrice(Get("sale_price"));
 
         return new MerchantProduct
         {
@@ -135,6 +135,19 @@ public class XmlFeedParser : IFeedParser
         var currency = parts.Length > 1 ? parts[1] : null;
         return (amount, currency);
     }
+
+    /// <summary>
+    /// Parses an optional price, preserving the difference between "absent" and
+    /// "zero".
+    ///
+    /// Sale price used to be read through <see cref="ParsePriceAndCurrency"/>,
+    /// whose missing-value answer is 0m. Assigning that to the nullable
+    /// MerchantProduct.SalePrice gave every undiscounted book a sale price of
+    /// zero, which is not merely untidy: a 0.00 offer undercuts every genuine
+    /// price it is compared against, and reads as free on a product page.
+    /// </summary>
+    private static decimal? ParseOptionalPrice(string? raw) =>
+        string.IsNullOrWhiteSpace(raw) ? null : ParsePriceAndCurrency(raw).Price;
 
     private static bool? ParseYesNo(string? raw) => raw?.Trim().ToLowerInvariant() switch
     {
