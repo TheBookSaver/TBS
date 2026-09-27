@@ -19,6 +19,14 @@ type Props = {
  * space before the image loads is what prevents the grid reflowing as covers
  * arrive — Cumulative Layout Shift is a Core Web Vitals metric and therefore a
  * ranking factor, so this is an SEO concern as much as a visual one.
+ *
+ * The image is contained, not cropped. Book jackets are not uniformly 2:3 —
+ * they range from squat hardbacks to tall trade paperbacks — so object-cover
+ * would silently clip the top and bottom of anything that did not match the
+ * box. Clipping a cover is worse than letterboxing it: the title and author
+ * are usually set near the edges. The image pipeline makes the same choice,
+ * fitting each variant inside its box rather than cropping to fill it, so
+ * contain is also what keeps the two ends consistent.
  */
 export function BookCover({ src, title, priority = false, sizes }: Props) {
   if (!src) {
@@ -45,13 +53,13 @@ export function BookCover({ src, title, priority = false, sizes }: Props) {
   }
 
   return (
-    <div className="relative aspect-[2/3] w-full overflow-hidden rounded-md bg-slate-100">
+    <div className="relative aspect-[2/3] w-full overflow-hidden rounded-md bg-white">
       <Image
         src={src}
         alt={`Cover of ${title}`}
         fill
         sizes={sizes ?? "(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"}
-        className="object-cover"
+        className="object-contain"
         priority={priority}
       />
     </div>

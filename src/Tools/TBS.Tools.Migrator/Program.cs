@@ -38,3 +38,18 @@ else
 }
 
 Console.WriteLine("Migration complete.");
+
+// Development sample data. Opt-in only: this must never run as part of a normal deployment,
+// which is why it is a flag here rather than a migration.
+if (args.Contains("--seed-dev"))
+{
+    Console.WriteLine();
+    Console.WriteLine("Seeding DEVELOPMENT sample data (Dubray Books fiction catalogue)...");
+    Console.WriteLine("  This data was read from a public website, not from a merchant feed.");
+    Console.WriteLine("  Prices are a stale snapshot. Do not publish it.");
+    Console.WriteLine();
+
+    await TBS.Tools.Migrator.DevSeed.DubrayDevSeed.RunAsync(connectionString);
+
+    Console.WriteLine("Development seed complete.");
+}

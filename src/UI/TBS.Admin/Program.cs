@@ -29,6 +29,7 @@ static class Program
         services.AddSingleton<IFeedSchemaRepository, FeedSchemaRepository>();
         services.AddSingleton<IPromotionRuleRepository, PromotionRuleRepository>();
         services.AddSingleton<IPromotionRuleResolver, PromotionRuleResolver>();
+        services.AddSingleton<ICoverCandidateRepository, CoverCandidateRepository>();
         services.AddHttpClient();
         services.AddTransient<MainForm>();
 

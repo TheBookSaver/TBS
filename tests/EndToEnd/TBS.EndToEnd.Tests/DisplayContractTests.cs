@@ -92,7 +92,7 @@ public class DisplayContractTests
         var page = StorefrontProjection.ToProductDetail(product, CoreProductId, Slug, MerchantName);
 
         page.ImageUrl.ShouldNotBeNull();
-        page.ImageUrl.ShouldBe("/covers/9780306406157");
+        page.ImageUrl.ShouldBe($"/covers/{CoreProductId:x8}/detail");
         Path.GetExtension(page.ImageUrl).ShouldBeEmpty();
     }
 

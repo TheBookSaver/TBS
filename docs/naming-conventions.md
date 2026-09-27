@@ -13,7 +13,7 @@ This is the most important rule, because getting it wrong is customer-visible.
 | Context | Form | Examples |
 |---|---|---|
 | **Code** — namespaces, assemblies, project files, DI keys, log categories | `TBS` | `TBS.DataAccess.PostgreSQL`, `TBS.Services.CoreApi` |
-| **Infrastructure** — databases, containers, users, topics, metric labels | `thebooksaver` / `tbs` | `thebooksaver_rt`, `tbs-postgres`, user `tbs` |
+| **Infrastructure** — databases, containers, users, topics, metric labels | `thebooksaver` / `tbs` | `thebooksaver_rt` (ClickHouse B), `tbs-postgres`, user `TBSUser01` |
 | **Brand** — page titles, emails, transactional copy, domain, anything a user reads | `The Book Saver` | "Welcome to The Book Saver", `thebooksaver.com` |
 
 `TBS` must **never** appear in user-facing output. If it shows up in a page title or an
@@ -156,9 +156,21 @@ Three databases:
 
 | Purpose | Database | User |
 |---|---|---|
-| Product / operational | `thebooksaver` | `tbs` |
-| User / web identity | `thebooksaver_users` | `tbsweb` |
-| OpenLibrary reference data | `thebooksaver_openlibrary` | `tbsol` |
+| Product / operational | `thebooksaver` | `TBSUser01` |
+| User / web identity | `thebooksaver_users` | `tbsweb` *(unverified)* |
+| OpenLibrary reference data | `thebooksaver_openlibrary` | `tbsol` *(unverified)* |
+
+The operational role is **`TBSUser01`**, corrected against the running environment. This
+table previously said `tbs`, which does not exist, and the error it produces -
+`28P01: password authentication failed for user "tbs"` - looks like a wrong password rather
+than a wrong username, so it costs real time to diagnose.
+
+The other two roles are carried over from the original plan and have **not** been checked
+against a live server. Treat them as intent, not fact, until someone confirms them.
+
+> **Do not read this section as authoritative for connection strings.** Services take their
+> connection strings from the environment, supplied by the compose files, which are the only
+> record of what actually runs.
 
 The OpenLibrary database is **new in the rebuild**. The legacy solution had no
 such database, only the target columns waiting for one: `contributors.openlibrary_key`,
@@ -172,6 +184,12 @@ size should not affect backup or restore times for the operational database.
 
 ### Other stores
 
+Note that **`thebooksaver_rt` is a ClickHouse database, not a PostgreSQL one.** The suffixed
+name sits next to the PostgreSQL names in the summary table at the top of this document and
+reads like a fourth PostgreSQL database; it is not. Pointing a PostgreSQL connection string
+at it produces `3D000: database "thebooksaver_rt" does not exist`, which is accurate but
+unhelpful. The PostgreSQL catalogue database is `thebooksaver`, unsuffixed.
+
 | Legacy | New |
 |---|---|
 | `bookhawk` (ClickHouse A) | `thebooksaver` |
@@ -180,8 +198,8 @@ size should not affect backup or restore times for the operational database.
 | `bookhawk_users` | `thebooksaver_users` |
 | `bookhawk_web` | folded into `thebooksaver_users` |
 | *(new)* | `thebooksaver_openlibrary` |
-| Postgres user `bh` | `tbs` |
-| Postgres user `bookhawk_web` | `tbsweb` |
+| Postgres user `bh` | `TBSUser01` |
+| Postgres user `bookhawk_web` | `tbsweb` *(unverified)* |
 | Containers `bookhawk-*` | `tbs-*` |
 | Prometheus label `cluster: bookhawk` | `cluster: thebooksaver` |
 | Kafka topics `bh.*` | `tbs.*` |

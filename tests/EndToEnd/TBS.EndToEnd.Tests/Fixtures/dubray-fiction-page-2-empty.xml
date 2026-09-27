@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dubray Books fiction feed, page 2: empty.
+
+  The paged reader stops when a page yields no items. Without this the test would
+  only ever prove that page 1 parses, not that paging terminates.
+-->
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Dubray Books - Fiction</title>
+    <link>https://www.dubraybooks.ie</link>
+    <description>Fiction category feed used by the end-to-end journey test.</description>
+  </channel>
+</rss>

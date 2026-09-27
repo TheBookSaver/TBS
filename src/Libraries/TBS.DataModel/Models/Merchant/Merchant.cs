@@ -22,6 +22,15 @@ public class Merchant
     public bool     PublishingActive { get; set; } = true;
 
     /// <summary>
+    /// Whether this merchant permits us to download and re-host its cover images (ADR-0028).
+    /// Defaults to false: re-hosting is a stronger legal posture than hotlinking, so permission
+    /// is granted explicitly per merchant rather than assumed. When false, TBS.Services.Images
+    /// stores nothing for this merchant and the product falls back to an approved merchant's
+    /// cover for the same work.
+    /// </summary>
+    public bool     CoverRehostingPermitted { get; set; }
+
+    /// <summary>
     /// Affiliate URL template used by TBS.Services.CoreApi's /out redirect. Placeholders:
     /// {url} (URL-encoded destination), {transaction_id} (our click id), {affiliate_name}.
     /// Null falls back to the feed-supplied link.

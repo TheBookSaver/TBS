@@ -263,6 +263,78 @@ services:
       redpanda: {condition: service_healthy}
     networks: [backend]
 
+  # ── TBS.Services.Images: cover acquisition and transcoding ──────────────────
+  # Backend-local: this is ingestion-domain work and no visitor request waits on
+  # it. Visitors reach the stored files through covers-nginx below.
+  #
+  # read_only is inherited from the anchor, so the ONLY writable path is the
+  # covers mount. NetVips writes nothing to disk outside it, but libvips uses
+  # /tmp for some operations, which the anchor's tmpfs already provides.
+  images:
+    <<: *service-hardening
+    image: ghcr.io/thebooksaver/tbs-services-images@${IMAGES_DIGEST:?set IMAGES_DIGEST}
+    container_name: ${STACK:-tbs}-images
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=tbs;Password=${POSTGRES_PASSWORD}"
+      # Must match the container-side path of the covers mount below, and the
+      # `root` in covers.nginx.conf. These three agreeing is what makes the URL
+      # resolve; if they drift, every cover 404s at once.
+      Images__StorageRoot: /var/lib/tbs/covers
+      Worker__BatchSize: ${IMAGES_BATCH_SIZE:-500}
+      Worker__PollIntervalSeconds: ${IMAGES_POLL_INTERVAL_SECONDS:-60}
+      # ADR-0028: backfill duration is set by the LARGEST merchant, not by total
+      # throughput - one marketplace holding 30M covers is ~87 days at 250 ms
+      # however much parallelism exists elsewhere. Override the biggest sources
+      # individually with Images__MerchantRequestDelays__{merchantId}.
+      Images__DefaultMerchantRequestDelay: ${IMAGES_MERCHANT_DELAY:-00:00:00.250}
+    volumes:
+      # ADR-0029: its own RAID 0 array, not under DATA_ROOT.
+      - ${COVERS_ROOT:?set COVERS_ROOT}:/var/lib/tbs/covers
+    # Transcoding is CPU-bound and this is the one service that will happily
+    # consume the whole box during the initial backfill pass.
+    mem_limit: ${IMAGES_MEM:-4g}
+    cpus: ${IMAGES_CPUS:-4.0}
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [backend]
+
+  # ── covers-nginx: cover image origin ────────────────────────────────────────
+  # Sited on the backend box because that is where the storage array physically
+  # is (ADR-0029). Stock nginx: the URL carries the id in the same hex encoding
+  # the paths use, so every component is a plain regex capture - no OpenResty,
+  # no Lua module.
+  #
+  # OPEN QUESTION, NOT YET IN AN ADR. This puts cover delivery on a cross-box hop
+  # for visitors, and images are the Largest Contentful Paint element on both the
+  # search grid and the product page - the metric ADR-0002 and ADR-0028 both
+  # optimise for. It is not the revenue path (ADR-0016 D2 protects /out, which is
+  # unaffected), so this is an LCP question rather than a commission one, but it
+  # should be settled deliberately. The alternatives are proxy-caching covers at
+  # the frontend nginx, or eventually the CDN that ADR-0006 already assumes and
+  # ADR-0028 notes is "separately already owed".
+  covers-nginx:
+    <<: *datastore-hardening
+    image: nginx:1.27-alpine
+    container_name: ${STACK:-tbs}-covers-nginx
+    # Published on the vSwitch only: the frontend box reaches it here. Never a
+    # public interface - the public entry point is the frontend box's nginx.
+    ports:
+      - "${VSWITCH_IP}:8082:80"
+    volumes:
+      # Mounted from the service directory rather than a deployment repository on
+      # purpose: the URL-to-path mapping is derived from FileSystemCoverStore and
+      # CoverVariant, and if the two drift the failure mode is every cover 404ing
+      # at once. conf.d is included inside the http block, which is where the
+      # `map` directives at the top of this file need to be.
+      - ./src/Services/TBS.Services.Images/deploy/covers.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # Read-only: this container serves bytes and must never be able to write
+      # them. Same array as the images service above.
+      - ${COVERS_ROOT}:/var/lib/tbs/covers:ro
+    mem_limit: 512m
+    cpus: 1.0
+    networks: [backend]
+
   # ── Migrator: one-shot job, never part of `up` ───────────────────────────────
   # Runs under a profile so a routine `docker compose up -d` cannot trigger a
   # schema change:  docker compose -f docker-compose.backend.yml --profile migrate run --rm migrator

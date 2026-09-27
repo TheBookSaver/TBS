@@ -13,6 +13,7 @@ public partial class MainForm : Form
     private readonly ICorrelationSettingsRepository _correlationSettingsRepository;
     private readonly IPromotionRuleRepository _promotionRuleRepository;
     private readonly IFeedSchemaRepository _schemaRepository;
+    private readonly ICoverCandidateRepository _coverCandidateRepository;
     private readonly IHttpClientFactory _httpClientFactory;
 
     public MainForm(
@@ -24,6 +25,7 @@ public partial class MainForm : Form
         ICorrelationSettingsRepository correlationSettingsRepository,
         IPromotionRuleRepository promotionRuleRepository,
         IFeedSchemaRepository schemaRepository,
+        ICoverCandidateRepository coverCandidateRepository,
         IHttpClientFactory httpClientFactory)
     {
         _merchantRepository = merchantRepository;
@@ -34,6 +36,7 @@ public partial class MainForm : Form
         _correlationSettingsRepository = correlationSettingsRepository;
         _promotionRuleRepository = promotionRuleRepository;
         _schemaRepository = schemaRepository;
+        _coverCandidateRepository = coverCandidateRepository;
         _httpClientFactory = httpClientFactory;
         InitializeComponent();
         Text = "The Book Saver Core Admin";
@@ -59,6 +62,22 @@ public partial class MainForm : Form
         };
         promotionRulesButton.Click += PromotionRulesButton_Click;
         Controls.Add(promotionRulesButton);
+
+        var coverImagesButton = new Button
+        {
+            AutoSize = true,
+            Location = new System.Drawing.Point(24, 280),
+            Size = new System.Drawing.Size(200, 50),
+            Text = "Cover Images",
+        };
+        coverImagesButton.Click += CoverImagesButton_Click;
+        Controls.Add(coverImagesButton);
+    }
+
+    private void CoverImagesButton_Click(object? sender, EventArgs e)
+    {
+        using var form = new CoverImageManagementForm(_coverCandidateRepository);
+        form.ShowDialog(this);
     }
 
     private void MerchantManagementButton_Click(object? sender, EventArgs e)

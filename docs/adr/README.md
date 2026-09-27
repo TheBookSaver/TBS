@@ -57,3 +57,4 @@ the part that stops a future change from silently undoing something deliberate.
 | [0026](0026-keyset-watermark-contract.md) | Incremental progress uses a keyset watermark with a tie-breaking id | Accepted |
 | [0027](0027-kafka-at-least-once-reconciliation.md) | Correlation events are at-least-once, with a scan as the source of truth | Accepted |
 | [0028](0028-self-hosted-cover-images.md) | Cover images are downloaded, transcoded and self-hosted | Proposed |
+| [0029](0029-cover-image-storage-raid0.md) | Cover image storage is a single RAID 0 array | Proposed |

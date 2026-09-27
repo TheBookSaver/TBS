@@ -46,10 +46,22 @@ Operating notes for the shared box:
   figure taken on spinning disks must not be quoted as a production expectation.
 - HDD suits the image pipeline and ClickHouse well, and Elasticsearch and
   PostgreSQL poorly. Expect slow search here and do not read anything into it.
-- With no backup strategy yet, disk redundancy is the only protection against
-  loss. RAID10 across the four disks gives 32 TB usable, survives a disk failure,
-  and improves read throughput — comfortably covering the ~10 TB image commitment
-  (ADR-0028) plus every database.
+- **Disk layout is now split by purpose, and the image array is not redundant.**
+  Each 16 TB disk is partitioned 12 TB (images) + 4 TB (everything else). The
+  four 12 TB partitions form a single RAID 0 array, 48 TB usable, per ADR-0029.
+
+  This supersedes the earlier note here, which claimed RAID10 across the four
+  disks gave "32 TB usable… comfortably covering the ~10 TB image commitment
+  (ADR-0028) plus every database". That was wrong in three ways: the layout is
+  not RAID10, the ~10 TB figure was already superseded within ADR-0028 itself by
+  a measured projection of **~23.8 TB**, and the databases now draw on the
+  separate 4 TB partitions rather than a shared pool.
+
+  There is still no backup strategy, and RAID 0 removes redundancy rather than
+  providing it, so **any single disk failure loses all 48 TB of covers**. That is
+  accepted deliberately: covers are re-acquirable, and `covers.nginx.conf`
+  degrades to placeholders rather than 404s. The cost is that re-acquisition is
+  rate-limited per merchant and runs to months — see ADR-0029.
 
 ## Settled decisions
 
@@ -67,6 +79,7 @@ Operating notes for the shared box:
 | D10 | Stateful containers use **host bind mounts**, never anonymous volumes | `docker compose down -v` destroys anonymous volumes and looks identical until it does | ADR-0016 (unchanged) |
 | D11 | **Elasticsearch stays on the frontend box** | Not for latency — a vSwitch hop is ~0.3 ms against a 10–100 ms query. For availability: search is the primary visitor function, so moving it to the backend box would mean a backend outage takes the site down, destroying ADR-0016's "degrades freshness, not availability" property | ADR-0016 |
 | D12 | Compose **memory limits are parameterised**, production values as defaults | Staging runs both compose files on one box; production sizing totals ~125 GB across the two, so a single hardcoded set cannot serve both | ADR-0016 |
+| D13 | Cover images live on a **single RAID 0 array** across four 12 TB partitions, 48 TB usable | Satisfies the one-`StorageRoot` contract in `FileSystemCoverStore` with no code change and no symlink farm; ~50% utilisation against ADR-0028's measured ~23.8 TB leaves room for the n=12 sample being wrong and for WebP/AVIF. Accepts total array loss on any one disk failure | ADR-0029 |
 
 ## Open questions
 

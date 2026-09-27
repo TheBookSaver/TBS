@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\..\src\Libraries\TBS.FeedEngine\TBS.FeedEngine.csproj" />
     <ProjectReference Include="..\..\..\src\Libraries\TBS.DataAccess.ClickHouse\TBS.DataAccess.ClickHouse.csproj" />
     <ProjectReference Include="..\..\..\src\Web\TBS.Web.Contracts\TBS.Web.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\src\Services\TBS.Services.Images\TBS.Services.Images.csproj" />
   </ItemGroup>
 
   <!--

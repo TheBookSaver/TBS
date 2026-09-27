@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>$(TbsTargetFramework)</TargetFramework>
+    <UserSecretsId>3f6a1d94-0c27-4ad8-9b3e-51c8e2f7a604</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NetVips" />
+    <PackageReference Include="NetVips.Native" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\TBS.ServiceDefaults\TBS.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\Foundation\TBS.Workers\TBS.Workers.csproj" />
+    <ProjectReference Include="..\..\Libraries\TBS.DataModel\TBS.DataModel.csproj" />
+    <ProjectReference Include="..\..\Libraries\TBS.DataAccess.PostgreSQL\TBS.DataAccess.PostgreSQL.csproj" />
+  </ItemGroup>
+</Project>

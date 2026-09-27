@@ -234,6 +234,40 @@ services:
       postgres-users: {condition: service_healthy}
 
   # â”€â”€ The site â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  covers:
+    image: nginx:1.27-alpine
+    container_name: ${STACK:-tbs}-covers
+    restart: unless-stopped
+    volumes:
+      - ./.local-covers:/var/lib/tbs/covers:ro
+      - ./src/Services/TBS.Services.Images/deploy/covers.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      # Published so a cover can be fetched directly when the page shows a
+      # placeholder and the question is whether the file or the URL is wrong.
+      - "8091:80"
+
+  images:
+    build:
+      context: .
+      dockerfile: src/Services/TBS.Services.Images/Dockerfile
+    container_name: ${STACK:-tbs}-images
+    restart: unless-stopped
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__PostgreSQL: "Host=postgres;Port=5432;Database=thebooksaver;Username=TBSUser01;Password=${POSTGRES_PASSWORD}"
+      Images__StorageRoot: "/var/lib/tbs/covers"
+      # Large enough to cross the whole local catalogue in one cycle. Newly
+      # correlated products sit at the end of an id-ordered scan, so a small
+      # batch takes many cycles to reach them - see ADR-0028 on demand ordering.
+      Worker__BatchSize: "5000"
+      Logging__LogLevel__TBS: "Debug"
+    volumes:
+      # Writable here, read-only in the covers service: one writer, one reader.
+      - ./.local-covers:/var/lib/tbs/covers
+    depends_on:
+      postgres: {condition: service_healthy}
+
   web-site:
     build:
       # Repository root, not the project directory: the Dockerfile copies
@@ -250,8 +284,13 @@ services:
       # fails silently: it falls back to http://127.0.0.1:5000 and every
       # server-side fetch dies inside the container.
       TBS_WEB_API_INTERNAL_URL: "http://web-api:8080"
+      # Where next.config.ts proxies /covers/ to. Without this the site 404s
+      # every cover URL the API emits, which looks like missing images rather
+      # than missing routing.
+      TBS_COVERS_INTERNAL_URL: "http://covers"
       NEXT_PUBLIC_SITE_URL: "http://localhost:8090"
     ports:
       - "8090:3000"
     depends_on:
       web-api: {condition: service_started}
+      covers: {condition: service_started}

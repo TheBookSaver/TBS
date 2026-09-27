@@ -103,7 +103,7 @@ public class ProductsController(
             Publisher: string.IsNullOrWhiteSpace(doc.Publisher) ? null : doc.Publisher,
             Isbn: string.IsNullOrWhiteSpace(doc.Isbn) ? null : doc.Isbn,
             Description: string.IsNullOrWhiteSpace(doc.Description) ? null : doc.Description,
-            ImageUrl: string.IsNullOrWhiteSpace(doc.ImageUrl) ? null : doc.ImageUrl,
+            ImageUrl: CoverUrlBuilder.ForDetail(doc.Id),
             Category: string.IsNullOrWhiteSpace(doc.Category) ? null : doc.Category,
             Offers: offerDtos,
             Aggregate: BuildAggregate(offerDtos),

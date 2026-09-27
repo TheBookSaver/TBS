@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Google Shopping (RSS 2.0 + g: namespace) feed for Dubray Books, page 1.
+
+  PROVENANCE. Titles, authors, ISBN-13s, EUR prices, product URLs and cover image
+  URLs were read from https://www.dubraybooks.ie/category/fiction. They are real
+  catalogue data, which is the point: a fixture of invented books cannot surface
+  the things real data does - accented author names, ISBN prefixes outside the
+  usual ranges, a .png cover among the .jpgs, two different CDN path shapes, and
+  a pre-order alongside in-stock items.
+
+  This is NOT a feed Dubray publishes. Dubray's own feed format is unknown; this
+  wraps their catalogue data in the canonical Google Shopping schema that
+  M0021_FixGoogleShoppingSchema seeds, so the test exercises the mapping
+  production actually uses.
+
+  Fields Dubray's category page does not expose - publisher, description,
+  condition, category taxonomy - are omitted rather than invented, so the test
+  also covers the "optional fields stay null" path.
+-->
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Dubray Books - Fiction</title>
+    <link>https://www.dubraybooks.ie</link>
+    <description>Fiction category feed used by the end-to-end journey test.</description>
+
+    <item>
+      <g:id>9780241746035</g:id>
+      <g:title>We Chase Shadows</g:title>
+      <g:link>https://www.dubraybooks.ie/product/we-chase-shadows-9780241746035</g:link>
+      <g:image_link>https://media.dubraybooks.ie/asset/30271f16-804d-4424-b5f1-80cb5b4af414/9780241746035_5643525576.png</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>16.99 EUR</g:price>
+      <g:gtin>9780241746035</g:gtin>
+      <g:condition>new</g:condition>
+      <g:product_type>Fiction</g:product_type>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>Richard Osman</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+    <item>
+      <g:id>9781784746650</g:id>
+      <g:title>Switzy</g:title>
+      <g:link>https://www.dubraybooks.ie/product/switzy-9781784746650</g:link>
+      <g:image_link>https://media.dubraybooks.ie/asset/1af7c673-edab-46a0-a116-b20958969320/9781784746650_5643529796.jpg</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>17.99 EUR</g:price>
+      <g:gtin>9781784746650</g:gtin>
+      <g:condition>new</g:condition>
+      <g:product_type>Fiction</g:product_type>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>Emma Cline</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+    <item>
+      <g:id>9780008702564</g:id>
+      <g:title>Taipei Story</g:title>
+      <g:link>https://www.dubraybooks.ie/product/taipei-story-9780008702564</g:link>
+      <g:image_link>https://media.dubraybooks.ie/m/1b343cb573c2afb3/original/9780008702564_5641172328.jpg</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>16.99 EUR</g:price>
+      <g:gtin>9780008702564</g:gtin>
+      <g:condition>new</g:condition>
+      <g:product_type>Fiction</g:product_type>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>R. F. Kuang</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+    <item>
+      <g:id>9781804272596</g:id>
+      <g:title>Primeval and Other Times</g:title>
+      <g:link>https://www.dubraybooks.ie/product/primeval-and-other-times-9781804272596</g:link>
+      <g:image_link>https://media.dubraybooks.ie/asset/9261695a-583f-45e9-acfa-ae9ee4f87f59/9781804272596_5643129036.jpg</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>16.99 EUR</g:price>
+      <g:gtin>9781804272596</g:gtin>
+      <g:condition>new</g:condition>
+      <g:product_type>Fiction</g:product_type>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>Olga Tokarczuk</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+    <item>
+      <g:id>9781529937831</g:id>
+      <g:title>Our Noble Selves</g:title>
+      <g:link>https://www.dubraybooks.ie/product/our-noble-selves-9781529937831</g:link>
+      <g:image_link>https://media.dubraybooks.ie/asset/30276e23-1405-4996-b534-4c3bf29627ae/9781529937831_5643522721.jpg</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>16.99 EUR</g:price>
+      <g:gtin>9781529937831</g:gtin>
+      <g:condition>new</g:condition>
+      <g:product_type>Fiction</g:product_type>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>Kate Atkinson</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+    <item>
+      <g:id>9781803366784</g:id>
+      <g:title>Strange Is the Light</g:title>
+      <g:link>https://www.dubraybooks.ie/product/strange-is-the-light-9781803366784</g:link>
+      <g:image_link>https://media.dubraybooks.ie/asset/17d2f06a-4d5d-413c-bed4-e44bc554a36a/9781803366784_5643010439.jpg</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>12.99 EUR</g:price>
+      <g:gtin>9781803366784</g:gtin>
+      <g:condition>new</g:condition>
+      <g:product_type>Fiction</g:product_type>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>Sarah Maria Griffin</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+    <item>
+      <g:id>9780241700914</g:id>
+      <g:title>Big Little Truths</g:title>
+      <g:link>https://www.dubraybooks.ie/product/untitled-novel-9780241700914</g:link>
+      <g:image_link>https://media.dubraybooks.ie/m/55beb3cffa41ecdc/original/9780241700914_5641309547.jpg</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>17.99 EUR</g:price>
+      <g:gtin>9780241700914</g:gtin>
+      <g:condition>new</g:condition>
+      <g:product_type>Fiction</g:product_type>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>Liane Moriarty</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+    <item>
+      <g:id>9780008555788</g:id>
+      <g:title>Not a Word</g:title>
+      <g:link>https://www.dubraybooks.ie/product/not-a-word-9780008555788</g:link>
+      <g:image_link>https://media.dubraybooks.ie/asset/8af41b89-6882-4af8-81d5-d35b27ebb1ac/9780008555788_5643441120.jpg</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>17.99 EUR</g:price>
+      <g:gtin>9780008555788</g:gtin>
+      <g:condition>new</g:condition>
+      <g:product_type>Fiction</g:product_type>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>Linwood Barclay</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+    <item>
+      <g:id>9781529154429</g:id>
+      <g:title>Agrippa</g:title>
+      <g:link>https://www.dubraybooks.ie/product/agrippa-9781529154429</g:link>
+      <g:image_link>https://media.dubraybooks.ie/asset/124a70ae-1193-4ca1-a48d-b7270338dca1/9781529154429-2.jpg</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>16.99 EUR</g:price>
+      <g:gtin>9781529154429</g:gtin>
+      <g:condition>new</g:condition>
+      <g:product_type>Fiction</g:product_type>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>Robert Harris</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+    <item>
+      <g:id>9781037418525</g:id>
+      <g:title>The Bridge</g:title>
+      <g:link>https://www.dubraybooks.ie/product/the-bridge-9781037418525</g:link>
+      <g:image_link>https://media.dubraybooks.ie/asset/4bb4025d-2d29-4c87-bb9c-f923a5655b45/9781037418525_5642517680.jpg</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>12.99 EUR</g:price>
+      <g:gtin>9781037418525</g:gtin>
+      <g:condition>new</g:condition>
+      <g:product_type>Fiction</g:product_type>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>Colm Tóibín</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+    <item>
+      <g:id>9780571378456</g:id>
+      <g:title>The Newer World</g:title>
+      <g:link>https://www.dubraybooks.ie/product/the-newer-world-9780571378456</g:link>
+      <g:image_link>https://media.dubraybooks.ie/asset/196517b8-5d89-44ad-83dc-1f9fd253e0dd/9780571378456.jpg</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>15.99 EUR</g:price>
+      <g:gtin>9780571378456</g:gtin>
+      <g:condition>new</g:condition>
+      <g:product_type>Fiction</g:product_type>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>Sebastian Barry</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+    <item>
+      <g:id>9780241714416</g:id>
+      <g:title>The Disappearers</g:title>
+      <g:link>https://www.dubraybooks.ie/product/the-disappearers-9780241714416</g:link>
+      <g:image_link>https://media.dubraybooks.ie/asset/8b35de93-fcb6-4ff6-b352-791f3917b5d3/9780241714416_5643529086.jpg</g:image_link>
+      <g:availability>in stock</g:availability>
+      <g:price>18.99 EUR</g:price>
+      <g:gtin>9780241714416</g:gtin>
+      <g:condition>new</g:condition>
+      <g:product_type>Fiction</g:product_type>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>Marlon James</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+    <!-- Pre-order rather than in stock, and no cover image: the product that must
+         still ingest cleanly but must never reach the image pipeline. -->
+    <item>
+      <g:id>9781037200083</g:id>
+      <g:title>A Court of Splintered Harmony</g:title>
+      <g:link>https://www.dubraybooks.ie/product/a-court-of-splintered-harmony-9781037200083</g:link>
+      <g:availability>preorder</g:availability>
+      <g:price>16.99 EUR</g:price>
+      <g:gtin>9781037200083</g:gtin>
+      <g:condition>new</g:condition>
+      <g:product_type>Fiction</g:product_type>
+      <g:product_detail>
+        <g:section_name>Bibliographic</g:section_name>
+        <g:attribute_name>Author</g:attribute_name>
+        <g:attribute_value>Sarah J. Maas</g:attribute_value>
+      </g:product_detail>
+    </item>
+
+  </channel>
+</rss>

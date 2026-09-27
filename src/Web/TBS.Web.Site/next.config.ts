@@ -25,6 +25,30 @@ const nextConfig: NextConfig = {
    * two addresses for the same page.
    */
   trailingSlash: false,
+
+  /**
+   * Cover images are served by their own nginx, not by Next.js.
+   *
+   * The API emits origin-relative URLs like /covers/00000f0b/detail, so the
+   * browser asks the site for them. In production ADR-0016's nginx is the only
+   * public door and routes that location itself; locally there is no such front
+   * door, so the site proxies instead. Either way the URL the API emits is
+   * unchanged, which is the point - the encoding of the path belongs to the
+   * image pipeline, not to the frontend.
+   *
+   * TBS_COVERS_INTERNAL_URL is read at build/start time; the fallback matches
+   * the compose service name.
+   */
+  async rewrites() {
+    const covers = process.env.TBS_COVERS_INTERNAL_URL ?? "http://covers";
+
+    return [
+      {
+        source: "/covers/:path*",
+        destination: `${covers}/covers/:path*`,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

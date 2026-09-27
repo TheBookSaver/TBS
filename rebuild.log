@@ -1,0 +1,375 @@
+﻿docker :  Image tbs-images Building 
+At line:1 char:271
++ ... lyContinue; docker compose -f docker-compose.yml -f docker-compose.lo ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Image tbs-images Building :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Image tbs-web-api Building 
+ Image tbs-web-site Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.39kB done
+#1 DONE 0.0s
+
+#2 [web-site internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 2.09kB 0.2s done
+#2 ...
+
+#3 [web-api internal] load build definition from Dockerfile
+#3 transferring dockerfile: 867B 0.1s done
+#3 DONE 0.4s
+
+#4 [images internal] load build definition from Dockerfile
+#4 transferring dockerfile: 1.33kB 0.1s done
+#4 DONE 0.4s
+
+#2 [web-site internal] load build definition from Dockerfile
+#2 DONE 0.4s
+
+#5 [web-site internal] load metadata for docker.io/library/node:24-alpine
+#5 ...
+
+#6 [web-api internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+#6 DONE 1.5s
+
+#7 [web-api internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
+#7 DONE 1.5s
+
+#8 [web-api internal] load .dockerignore
+#8 transferring context: 630B 0.0s done
+#8 DONE 0.1s
+
+#5 [web-site internal] load metadata for docker.io/library/node:24-alpine
+#5 ...
+
+#9 [images internal] load build context
+#9 DONE 0.0s
+
+#10 [web-api final 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:6a94333d37514e385650a3c81a55e5350b67253dbe136e9cf17e499c35606a8c
+#10 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:6a94333d37514e385650a3c81a55e5350b67253dbe136e9cf17e499c35606a8c 0.2s done
+#10 DONE 0.2s
+
+#11 [web-api build 1/6] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:2fa828c68761b1b8c23d7662dc134421b9d3b59fe1425fdbc80804e390cdb24d
+#11 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:2fa828c68761b1b8c23d7662dc134421b9d3b59fe1425fdbc80804e390cdb24d 0.2s done
+#11 DONE 0.2s
+
+#9 [web-api internal] load build context
+#9 ...
+
+#8 [web-site internal] load .dockerignore
+#8 transferring context: 630B 0.0s done
+#8 DONE 0.1s
+
+#5 [web-site internal] load metadata for docker.io/library/node:24-alpine
+#5 DONE 2.8s
+
+#9 [images internal] load build context
+#9 transferring context: 40.01kB 0.6s done
+#9 DONE 0.8s
+
+#12 [web-api build 2/6] WORKDIR /src
+#12 CACHED
+
+#13 [images build 3/6] COPY Directory.Build.props Directory.Packages.props ./
+#13 CACHED
+
+#14 [web-site internal] load build context
+#14 DONE 0.0s
+
+#15 [web-site deps 1/4] FROM docker.io/library/node:24-alpine@sha256:50c8e8ca1d27439048670df5883f32d57cf81cff6233222c893fd0d9884cbd81
+#15 resolve docker.io/library/node:24-alpine@sha256:50c8e8ca1d27439048670df5883f32d57cf81cff6233222c893fd0d9884cbd81
+#15 resolve docker.io/library/node:24-alpine@sha256:50c8e8ca1d27439048670df5883f32d57cf81cff6233222c893fd0d9884cbd81 0.2s done
+#15 DONE 0.2s
+
+#16 [images build 4/6] COPY src/ ./src/
+#16 ...
+
+#14 [web-site internal] load build context
+#14 transferring context: 6.30kB 0.1s done
+#14 DONE 0.2s
+
+#17 [web-site deps 2/4] WORKDIR /app
+#17 CACHED
+
+#18 [web-site deps 3/4] COPY src/Web/TBS.Web.Site/package.json src/Web/TBS.Web.Site/package-lock.json ./
+#18 CACHED
+
+#19 [web-site deps 4/4] RUN npm ci
+#19 CACHED
+
+#20 [web-site build 3/5] COPY --from=deps /app/node_modules ./node_modules
+#20 CACHED
+
+#21 [web-site build 4/5] COPY src/Web/TBS.Web.Site/ ./
+#21 DONE 0.7s
+
+#16 [images build 4/6] COPY src/ ./src/
+#16 DONE 2.6s
+
+#22 [web-api build 5/6] RUN dotnet restore "src/Web/TBS.Web.Api/TBS.Web.Api.csproj"
+#22 ...
+
+#23 [images build 5/6] RUN dotnet restore "src/Services/TBS.Services.Images/TBS.Services.Images.csproj"
+#23 ...
+
+#24 [web-site build 5/5] RUN npm run build
+#24 13.02 
+#24 13.02 > tbs-web-site@0.1.0 build
+#24 13.02 > next build
+#24 13.02 
+#24 ...
+
+#23 [images build 5/6] RUN dotnet restore "src/Services/TBS.Services.Images/TBS.Services.Images.csproj"
+#23 11.82   Determining projects to restore...
+#23 ...
+
+#22 [web-api build 5/6] RUN dotnet restore "src/Web/TBS.Web.Api/TBS.Web.Api.csproj"
+#22 11.83   Determining projects to restore...
+#22 ...
+
+#24 [web-site build 5/5] RUN npm run build
+#24 24.19 Ôû▓ Next.js 16.3.3 (Turbopack)
+#24 28.52 Ô£ô Running next.config.ts took 4.3s
+#24 28.68 
+#24 29.03   Creating an optimized production build ...
+#24 ...
+
+#23 [images build 5/6] RUN dotnet restore "src/Services/TBS.Services.Images/TBS.Services.Images.csproj"
+#23 41.83   Restored /src/src/Libraries/TBS.DataModel/TBS.DataModel.csproj (in 2.46 sec).
+#23 ...
+
+#22 [web-api build 5/6] RUN dotnet restore "src/Web/TBS.Web.Api/TBS.Web.Api.csproj"
+#22 57.87   Restored /src/src/Libraries/TBS.DataModel/TBS.DataModel.csproj (in 5.64 sec).
+#22 57.87   Restored /src/src/Web/TBS.Web.Contracts/TBS.Web.Contracts.csproj (in 5.59 sec).
+#22 ...
+
+#23 [images build 5/6] RUN dotnet restore "src/Services/TBS.Services.Images/TBS.Services.Images.csproj"
+#23 109.8   Restored /src/src/Foundation/TBS.ServiceDefaults/TBS.ServiceDefaults.csproj (in 1.22 min).
+#23 109.8   Restored /src/src/Services/TBS.Services.Images/TBS.Services.Images.csproj (in 1.22 min).
+#23 109.8   Restored /src/src/Foundation/TBS.Workers/TBS.Workers.csproj (in 1.22 min).
+#23 110.0   Restored /src/src/Libraries/TBS.DataAccess.PostgreSQL/TBS.DataAccess.PostgreSQL.csproj (in 1.22 min).
+#23 DONE 111.9s
+
+#25 [images build 6/6] RUN dotnet publish "src/Services/TBS.Services.Images/TBS.Services.Images.csproj" 	--configuration Release 	--no-restore 	--output /app/publish 	/p:UseAppHost=false
+#25 ...
+
+#22 [web-api build 5/6] RUN dotnet restore "src/Web/TBS.Web.Api/TBS.Web.Api.csproj"
+#22 111.7   Restored /src/src/Web/TBS.Web.DataAccess/TBS.Web.DataAccess.csproj (in 1.01 min).
+#22 111.7   Restored /src/src/Foundation/TBS.ServiceDefaults/TBS.ServiceDefaults.csproj (in 1.02 min).
+#22 111.7   Restored /src/src/Foundation/TBS.Workers/TBS.Workers.csproj (in 1.02 min).
+#22 111.8   Restored /src/src/Libraries/TBS.DataAccess.PostgreSQL/TBS.DataAccess.PostgreSQL.csproj (in 1.02 min).
+#22 114.6   Restored /src/src/Libraries/TBS.DataAccess.ClickHouse/TBS.DataAccess.ClickHouse.csproj (in 1.06 min).
+#22 121.8   Restored /src/src/Libraries/TBS.DataAccess.Elastic/TBS.DataAccess.Elastic.csproj (in 1.06 min).
+#22 124.8   Restored /src/src/Web/TBS.Web.Identity/TBS.Web.Identity.csproj (in 1.24 min).
+#22 124.8   Restored /src/src/Web/TBS.Web.Api/TBS.Web.Api.csproj (in 1.11 min).
+#22 DONE 126.9s
+
+#25 [images build 6/6] RUN dotnet publish "src/Services/TBS.Services.Images/TBS.Services.Images.csproj" 	--configuration Release 	--no-restore 	--output /app/publish 	/p:UseAppHost=false
+#25 ...
+
+#26 [web-api build 6/6] RUN dotnet publish "src/Web/TBS.Web.Api/TBS.Web.Api.csproj" 	--configuration Release 	--no-restore 	--output /app/publish 	/p:UseAppHost=false
+#26 ...
+
+#24 [web-site build 5/5] RUN npm run build
+#24 176.0 Ô£ô Compiled successfully in 2.4min
+#24 176.0   Running TypeScript ...
+#24 ...
+
+#25 [images build 6/6] RUN dotnet publish "src/Services/TBS.Services.Images/TBS.Services.Images.csproj" 	--configuration Release 	--no-restore 	--output /app/publish 	/p:UseAppHost=false
+#25 73.70   TBS.DataModel -> /src/src/Libraries/TBS.DataModel/bin/Release/net10.0/TBS.DataModel.dll
+#25 73.76   TBS.ServiceDefaults -> /src/src/Foundation/TBS.ServiceDefaults/bin/Release/net10.0/TBS.ServiceDefaults.dll
+#25 82.98   TBS.Workers -> /src/src/Foundation/TBS.Workers/bin/Release/net10.0/TBS.Workers.dll
+#25 93.91   TBS.DataAccess.PostgreSQL -> /src/src/Libraries/TBS.DataAccess.PostgreSQL/bin/Release/net10.0/TBS.DataAccess.PostgreSQL.dll
+#25 ...
+
+#26 [web-api build 6/6] RUN dotnet publish "src/Web/TBS.Web.Api/TBS.Web.Api.csproj" 	--configuration Release 	--no-restore 	--output /app/publish 	/p:UseAppHost=false
+#26 83.99   TBS.ServiceDefaults -> /src/src/Foundation/TBS.ServiceDefaults/bin/Release/net10.0/TBS.ServiceDefaults.dll
+#26 84.11   TBS.Web.Contracts -> /src/src/Web/TBS.Web.Contracts/bin/Release/net10.0/TBS.Web.Contracts.dll
+#26 85.19   TBS.DataModel -> /src/src/Libraries/TBS.DataModel/bin/Release/net10.0/TBS.DataModel.dll
+#26 ...
+
+#24 [web-site build 5/5] RUN npm run build
+#24 218.3   Finished TypeScript in 43s ...
+#24 218.4   Collecting page data using 7 workers ...
+#24 ...
+
+#25 [images build 6/6] RUN dotnet publish "src/Services/TBS.Services.Images/TBS.Services.Images.csproj" 	--configuration Release 	--no-restore 	--output /app/publish 	/p:UseAppHost=false
+#25 112.4   TBS.Services.Images -> /src/src/Services/TBS.Services.Images/bin/Release/net10.0/TBS.Services.Images.dll
+#25 114.4   TBS.Services.Images -> /app/publish/
+#25 ...
+
+#26 [web-api build 6/6] RUN dotnet publish "src/Web/TBS.Web.Api/TBS.Web.Api.csproj" 	--configuration Release 	--no-restore 	--output /app/publish 	/p:UseAppHost=false
+#26 89.99   TBS.Workers -> /src/src/Foundation/TBS.Workers/bin/Release/net10.0/TBS.Workers.dll
+#26 90.27   TBS.Web.Identity -> /src/src/Web/TBS.Web.Identity/bin/Release/net10.0/TBS.Web.Identity.dll
+#26 95.62   TBS.Web.DataAccess -> /src/src/Web/TBS.Web.DataAccess/bin/Release/net10.0/TBS.Web.DataAccess.dll
+#26 ...
+
+#25 [images build 6/6] RUN dotnet publish "src/Services/TBS.Services.Images/TBS.Services.Images.csproj" 	--configuration Release 	--no-restore 	--output /app/publish 	/p:UseAppHost=false
+#25 DONE 117.2s
+
+#24 [web-site build 5/5] RUN npm run build
+#24 ...
+
+#27 [images final 2/3] WORKDIR /app
+#27 CACHED
+
+#28 [images final 3/4] RUN apt-get update 	&& apt-get install -y --no-install-recommends libgomp1 	&& rm -rf /var/lib/apt/lists/*
+#28 CACHED
+
+#29 [images final 4/4] COPY --from=build /app/publish .
+#29 DONE 4.4s
+
+#24 [web-site build 5/5] RUN npm run build
+#24 239.1   Generating static pages using 7 workers (0/8) ...
+#24 243.1   Generating static pages using 7 workers (2/8) 
+#24 243.2   Generating static pages using 7 workers (4/8) 
+#24 243.5   Generating static pages using 7 workers (6/8) 
+#24 243.5 Ô£ô Generating static pages using 7 workers (8/8) in 4.5s
+#24 243.6   Finalizing page optimization ...
+#24 247.7 
+#24 247.7 Route (app)            Revalidate  Expire
+#24 247.7 Ôöî Ôùï /                         15m      1y
+#24 247.7 Ôö£ Ôùï /_not-found
+#24 247.7 Ôö£ ãÆ /book/[slugAndId]
+#24 247.7 Ôö£ Ôùï /deals                    15m      1y
+#24 247.7 Ôö£ Ôùï /robots.txt
+#24 247.7 Ôö£ ãÆ /search
+#24 247.7 Ôö£ Ôùï /sitemap.xml               1h      1y
+#24 247.7 Ôöö ãÆ /sitemaps/[shard]
+#24 247.7 
+#24 247.7 
+#24 247.7 Ôùï  (Static)   prerendered as static content
+#24 247.7 ãÆ  (Dynamic)  server-rendered on demand
+#24 247.7 
+#24 248.2 npm notice
+#24 248.2 npm notice New major version of npm available! 11.19.0 -> 12.0.2
+#24 248.2 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.0.2
+#24 248.2 npm notice To update run: npm install -g npm@12.0.2
+#24 248.2 npm notice
+#24 DONE 248.7s
+
+#26 [web-api build 6/6] RUN dotnet publish "src/Web/TBS.Web.Api/TBS.Web.Api.csproj" 	--configuration Release 	--no-restore 	--output /app/publish 	/p:UseAppHost=false
+#26 111.9   TBS.DataAccess.Elastic -> /src/src/Libraries/TBS.DataAccess.Elastic/bin/Release/net10.0/TBS.DataAccess.Elastic.dll
+#26 111.9   TBS.DataAccess.ClickHouse -> /src/src/Libraries/TBS.DataAccess.ClickHouse/bin/Release/net10.0/TBS.DataAccess.ClickHouse.dll
+#26 112.2   TBS.DataAccess.PostgreSQL -> /src/src/Libraries/TBS.DataAccess.PostgreSQL/bin/Release/net10.0/TBS.DataAccess.PostgreSQL.dll
+#26 ...
+
+#30 [images] exporting to image
+#30 exporting layers
+#30 ...
+
+#26 [web-api build 6/6] RUN dotnet publish "src/Web/TBS.Web.Api/TBS.Web.Api.csproj" 	--configuration Release 	--no-restore 	--output /app/publish 	/p:UseAppHost=false
+#26 126.9   TBS.Web.Api -> /src/src/Web/TBS.Web.Api/bin/Release/net10.0/TBS.Web.Api.dll
+#26 127.7   TBS.Web.Api -> /app/publish/
+#26 DONE 128.4s
+
+#30 [images] exporting to image
+#30 ...
+
+#27 [web-api final 2/3] WORKDIR /app
+#27 CACHED
+
+#31 [web-api final 3/3] COPY --from=build /app/publish .
+#31 CACHED
+
+#32 [web-api] exporting to image
+#32 exporting layers 0.0s done
+#32 exporting manifest sha256:d6de690eca40272a09eb3dfbe22d17d375eb44c39788e2b6d20c451884b13b1b 0.0s done
+#32 exporting config sha256:b74a4f20b13644def4625b19b288a7a733ed181d8be45a6d05842219c1e71e27 0.0s done
+#32 exporting attestation manifest sha256:e9ece7c4cfa04087754296de465efe979fb3223184cce66d9d9a2fed729ae701
+#32 exporting attestation manifest sha256:e9ece7c4cfa04087754296de465efe979fb3223184cce66d9d9a2fed729ae701 0.1s done
+#32 exporting manifest list sha256:93f4b9b222365075b2f1bc1b06c4bb5864f84025695d2874b782f32256e698a3 0.0s done
+#32 naming to docker.io/library/tbs-web-api:latest
+#32 naming to docker.io/library/tbs-web-api:latest 0.0s done
+#32 unpacking to docker.io/library/tbs-web-api:latest 0.0s done
+#32 DONE 0.4s
+
+#30 [images] exporting to image
+#30 ...
+
+#33 [web-site final 3/6] RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001 -G nodejs
+#33 CACHED
+
+#34 [web-site final 4/6] COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
+#34 ...
+
+#35 [web-api] resolving provenance for metadata file
+#35 DONE 0.2s
+
+#34 [web-site final 4/6] COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
+#34 DONE 1.6s
+
+#30 [images] exporting to image
+#30 ...
+
+#36 [web-site final 5/6] COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
+#36 DONE 0.5s
+
+#30 [images] exporting to image
+#30 ...
+
+#37 [web-site final 6/6] COPY --from=build --chown=nextjs:nodejs /app/public ./public
+#37 DONE 0.2s
+
+#30 [images] exporting to image
+#30 ...
+
+#38 [web-site] exporting to image
+#38 exporting layers 4.1s done
+#38 exporting manifest sha256:9e9a50aebff216de24969bd9811cd32ce545a14d3a4f0911fe51837827201bb7 0.0s done
+#38 exporting config sha256:657c9631e8a21c5c56da35c7ac0266a2695756eff29f5775c0d9b1cdc7b539a1 0.0s done
+#38 exporting attestation manifest sha256:9ee27274114338147f8a3a6621756e63b46f507d6bfb5b579627c789a13441a4
+#38 exporting attestation manifest sha256:9ee27274114338147f8a3a6621756e63b46f507d6bfb5b579627c789a13441a4 0.0s done
+#38 exporting manifest list sha256:1a05a83715a78c541650cab240d1a218c6a803a5d17f4713e0263171195ba408 0.0s done
+#38 naming to docker.io/library/tbs-web-site:latest 0.0s done
+#38 unpacking to docker.io/library/tbs-web-site:latest
+#38 unpacking to docker.io/library/tbs-web-site:latest 1.7s done
+#38 DONE 6.1s
+
+#30 [images] exporting to image
+#30 ...
+
+#39 [web-site] resolving provenance for metadata file
+#39 DONE 0.1s
+
+#30 [images] exporting to image
+#30 exporting layers 30.7s done
+#30 exporting manifest sha256:edb320d133e0b25e71e7452f498bdec64d291b0a53619f96ad4fb1298d0c5775 0.1s done
+#30 exporting config sha256:1712ae364e6bc45aed6900eede463bda082602db43b4b4bec319fac18e4a9b5a 0.0s done
+#30 exporting attestation manifest sha256:d2d0752fff2378ba2013f0d994868d89d8a5c247a3ad02b32be8448893e4ba71 0.1s done
+#30 exporting manifest list sha256:80fc4137a4e908f527ecc14fbeae50de6313dc0bb043366756aa939ba9c55a95
+#30 exporting manifest list sha256:80fc4137a4e908f527ecc14fbeae50de6313dc0bb043366756aa939ba9c55a95 0.1s done
+#30 naming to docker.io/library/tbs-images:latest
+#30 naming to docker.io/library/tbs-images:latest 0.0s done
+#30 unpacking to docker.io/library/tbs-images:latest
+#30 unpacking to docker.io/library/tbs-images:latest 5.0s done
+#30 DONE 36.2s
+
+#40 [images] resolving provenance for metadata file
+#40 DONE 0.1s
+ Image tbs-images Built 
+ Image tbs-web-api Built 
+ Image tbs-web-site Built 
+ Container tbs-elasticsearch Running 
+ Container tbs-clickhouse-b Running 
+ Container tbs-postgres Running 
+ Container tbs-postgres-users Running 
+ Container tbs-web-api Running 
+ Container tbs-covers Running 
+ Container tbs-images Recreate 
+ Container tbs-web-site Recreate 
+ Container tbs-images Recreated 
+ Container tbs-web-site Recreated 
+ Container tbs-postgres Waiting 
+ Container tbs-elasticsearch Waiting 
+ Container tbs-postgres-users Waiting 
+ Container tbs-clickhouse-b Waiting 
+ Container tbs-clickhouse-b Healthy 
+ Container tbs-postgres Healthy 
+ Container tbs-images Starting 
+ Container tbs-elasticsearch Healthy 
+ Container tbs-postgres-users Healthy 
+ Container tbs-web-site Starting 
+ Container tbs-images Started 
+ Container tbs-web-site Started 

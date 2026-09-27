@@ -65,7 +65,7 @@ public static class SearchMapper
             Slug: string.IsNullOrWhiteSpace(doc.Slug) ? SlugGenerator.Create(doc.Name) : doc.Slug,
             Title: doc.Name,
             Author: doc.Authors.Count > 0 ? doc.Authors[0] : string.Empty,
-            ImageUrl: string.IsNullOrWhiteSpace(doc.ImageUrl) ? null : doc.ImageUrl,
+            ImageUrl: CoverUrlBuilder.ForCard(doc.Id),
             FromPrice: priceFactory(doc),
             // Negative means the last indexed change was a fall.
             PriceDropped: doc.PriceChange < 0,

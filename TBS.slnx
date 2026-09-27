@@ -29,6 +29,7 @@
 		<Project Path="src/Services/TBS.Services.Correlation/TBS.Services.Correlation.csproj" />
 		<Project Path="src/Services/TBS.Services.CorrelationSync/TBS.Services.CorrelationSync.csproj" />
 		<Project Path="src/Services/TBS.Services.ElasticSync/TBS.Services.ElasticSync.csproj" />
+		<Project Path="src/Services/TBS.Services.Images/TBS.Services.Images.csproj" />
 		<Project Path="src/Services/TBS.Services.LakeProcessor/TBS.Services.LakeProcessor.csproj" />
 		<Project Path="src/Services/TBS.Services.MerchantFeed/TBS.Services.MerchantFeed.csproj" />
 		<Project Path="src/Services/TBS.Services.PriceCollector/TBS.Services.PriceCollector.csproj" />

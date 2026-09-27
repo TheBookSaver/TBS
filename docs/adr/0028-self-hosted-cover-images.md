@@ -1,6 +1,6 @@
 # ADR-0028: Cover images are downloaded, transcoded and self-hosted
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-09-05
 
 ## Context
@@ -71,6 +71,27 @@ services. Consistent with ADR-0022: no fourth box, no VMs.
 **Variants are pre-generated at ingest, never on request.** Three display sizes,
 fixed by the page design. On-the-fly and edge resizing are both rejected.
 
+| Variant | Dimensions | Serves |
+|---|---|---|
+| **Detail** | 400 x 600 | `/book/[slugAndId]` hero cover - the LCP element |
+| **Card** | 200 x 300 | `/search` grid (24 items per view) and `/` home rails |
+| **Thumb** | 100 x 150 | Wishlist rows, related strips, zero-result recovery block |
+
+The ladder doubles deliberately, so each variant is the DPR-2 source for the tier
+below it and a working `srcset` needs only these three stored assets. Size lives
+in the URL path; format remains `Accept`-negotiated per the extensionless-URL
+rule above. The two axes are independent and do not collide.
+
+The 24-item search grid is the sizing driver: at ~6 columns on a ~1280 px content
+column, and at 2 columns on a 390 px viewport, the cover renders ~180 CSS px
+either way - Card at DPR 1, Detail at DPR 2. The desktop hero at ~300 CSS px is
+therefore served a 400 px asset (1.33x) and is knowingly slightly soft on DPR-2
+desktop panels; a 600 px tier was rejected because the storage multiplier applies
+to all 70M products while the benefit applies only to views outside the mobile
+LCP budget.
+
+These dimensions are **confirmed** by page design.
+
 **Format policy is tiered, matching the delivery split.** A blanket format
 choice cannot satisfy both ends of this catalogue: `docs/ui-ux-package-plan-30.08.2026.html`
 requires "AVIF/WebP" on the cover because **the cover is the LCP element**, while
@@ -92,6 +113,33 @@ optimising the tail optimises pages nobody loads.
 subsampling, progressive. MozJPEG is ~5-15% smaller than stock libjpeg, which
 narrows but does not close WebP's ~10-20% advantage; the residual gap is
 accepted for the tail.
+
+**Implemented with libvips (NetVips), not ImageMagick.** This is the one
+decision here settled by measurement rather than argument. ImageMagick links
+libjpeg-turbo, where trellis quantisation - the source of most of MozJPEG's
+gain - is unreachable at any setting, so Magick.NET cannot satisfy the paragraph
+above. libvips' prebuilt binaries are compiled against MozJPEG and cover WebP and
+AVIF in the same dependency. On 12 real covers at three variants, q82:
+
+| Stack | Total bytes | ms/encode |
+|---|---:|---:|
+| Magick.NET (libjpeg-turbo) | 657,357 | 15.55 |
+| NetVips (plain JPEG) | 601,125 | 7.05 |
+| NetVips (MozJPEG options) | 526,451 | 16.70 |
+
+MozJPEG's own marginal contribution is -12.4%, inside the 5-15% claimed above.
+It costs ~1.2x the previous encode time rather than the 2-5x that shelling out to
+`cjpeg` would have implied, because libvips' faster resize absorbs most of the
+trellis cost. SkiaSharp and MagicScaler were measured too: both are faster
+resizers, but neither can encode AVIF and neither can reach MozJPEG without
+routing pixels through libvips anyway, which would mean two native stacks for no
+size benefit.
+
+Caveats on those numbers, recorded so they are not over-read: n=12, measured on
+Windows rather than the Linux deployment target, corpus averaging ~40 KB
+originals against the ~80 KB assumed below, and no perceptual quality metric was
+taken - so the byte counts compare encoders at equal *settings*, not at equal
+visual quality.
 
 **WebP for the long tail is deferred, not rejected.** Promoting it later is a
 local re-encode pass over stored originals, not a re-crawl. AVIF for the long
@@ -144,6 +192,37 @@ algorithm is deliberately not specified here.
   backend box also carries ClickHouse A, two PostgreSQL instances and Redpanda,
   so dedicated storage must be provisioned at the outset rather than when it
   runs out.
+
+  **This figure is under review and is probably far too low.** The first
+  measurement against real merchant covers contradicts the ~80 KB assumption it
+  rests on. Twelve covers acquired from Dubray Books through the real pipeline:
+
+  | | Assumed here | Measured |
+  |---|---:|---:|
+  | Original per cover | 80 KB | **289 KB** (max 907 KB) |
+  | Originals at 70M | 5.6 TB | **~19.8 TB** |
+  | Variants per cover | ~65 KB | 56.7 KB |
+  | Variants at 70M | 4.6 TB | ~4.0 TB |
+
+  The variant estimate held - slightly better than predicted, thanks to MozJPEG.
+  It is the retained originals that break the budget, at roughly 3.6x the assumed
+  size, which would put the real day-one commitment nearer **24 TB than 10 TB**.
+
+  Retaining originals is what makes every later format and size decision
+  reversible without re-crawling, so this is not cheaply dropped - the choice is
+  between provisioning for it, downscaling originals on ingest and accepting a
+  ceiling on future variant sizes, or re-crawling later.
+
+  **Caveat: n=12, one merchant.** Dubray may serve unusually high-resolution
+  jackets. This is one measurement against one assumption, not a new commitment.
+  Sample several merchants before re-deriving the storage figure.
+
+  **Provisioning is settled by ADR-0029**, which sizes against the ~24 TB figure
+  rather than the ~10 TB one above: a single RAID 0 array across four 12 TB
+  partitions, 48 TB usable. That accepts total array loss on any single disk
+  failure, on the grounds that covers are re-acquirable — but note that the
+  per-merchant backfill limit immediately below is what sets the cost of that
+  recovery.
 - **Backfill duration is set by the largest merchant, not by total throughput.**
   The delay is per merchant, so crawling many merchants concurrently scales fine
   in aggregate: at ~250 ms and 50 merchants in parallel, 70M images is roughly
@@ -185,8 +264,15 @@ re-derived: ~70M unique covers, ~80 KB average original, ~4M image requests and
 ~120 GB egress per month at 10,000 visitors, ~0.002 page views per product per
 month.
 
-Page design has not specified the three variant sizes. Nothing can be built until
-it does. `docs/ui-ux-package-plan-30.08.2026.html` requires "correct `sizes`" and
-"explicit dimensions" on the `BookCover` component, and defines that component in
-its inventory — but states no pixel widths anywhere. The requirement is recorded;
-the numbers are not. That is the single outstanding input.
+The ~80 KB figure has since been checked against reality and did not survive:
+the first real acquisition run measured ~289 KB average across 12 Dubray covers.
+See the storage cost above. The remaining inputs are still unmeasured.
+
+Page design has confirmed the three variant sizes: 400x600, 200x300 and 100x150,
+as tabulated in the Decision section. `docs/ui-ux-package-plan-30.08.2026.html`
+requires "correct `sizes`" and "explicit dimensions" on the `BookCover`
+component, and defines that component in its inventory, but states no pixel
+widths anywhere — so the ladder was derived from the 24-item search grid and the
+mobile LCP budget, then confirmed rather than read off the design document. The
+derivation is recorded above so it can be checked against reality rather than
+re-done. This was the last outstanding input; it is now closed.

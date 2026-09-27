@@ -90,11 +90,11 @@ public class MerchantRepository(
         const string sql = """
             INSERT INTO merchants
                 (name, slogan, website_url, logo_url, countries,
-                 scraping_active, publishing_active,
+                 scraping_active, publishing_active, cover_rehosting_permitted,
                  notes, tags)
             VALUES
                 (@Name, @Slogan, @WebsiteUrl, @LogoUrl, @Countries,
-                 @ScrapingActive, @PublishingActive,
+                 @ScrapingActive, @PublishingActive, @CoverRehostingPermitted,
                  @Notes, @Tags)
             RETURNING id
             """;
@@ -121,6 +121,7 @@ public class MerchantRepository(
                 countries         = @Countries,
                 scraping_active   = @ScrapingActive,
                 publishing_active = @PublishingActive,
+                cover_rehosting_permitted = @CoverRehostingPermitted,
                 notes             = @Notes,
                 tags              = @Tags
             WHERE id = @Id

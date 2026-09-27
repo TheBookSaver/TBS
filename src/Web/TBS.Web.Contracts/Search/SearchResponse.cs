@@ -8,7 +8,12 @@ namespace TBS.Web.Contracts.Search;
 /// </param>
 /// <param name="Title">Book title.</param>
 /// <param name="Author">Primary author, empty when unknown.</param>
-/// <param name="ImageUrl">Cover image, or null to fall back to a placeholder.</param>
+/// <param name="ImageUrl">
+/// Extensionless cover URL, /covers/{id}. Always populated for a valid product: whether a
+/// cover was actually acquired is resolved by nginx against the filesystem, which falls back
+/// to a placeholder when nothing is stored. The frontend should not treat this as a signal
+/// that a real cover exists.
+/// </param>
 /// <param name="FromPrice">
 /// Cheapest known offer, labelled "from" in the UI. Sourced from the
 /// Elasticsearch MinPrice metadata rather than from live offers: it is a

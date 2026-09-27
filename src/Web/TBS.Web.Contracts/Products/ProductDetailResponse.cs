@@ -77,7 +77,15 @@ public sealed record AggregateOfferDto(
 /// <param name="Publisher">Publisher, or null.</param>
 /// <param name="Isbn">ISBN-13 where known. Used as the gtin13 in structured data.</param>
 /// <param name="Description">Description, or null.</param>
-/// <param name="ImageUrl">Cover image, or null for a placeholder.</param>
+/// <param name="ImageUrl">
+/// Extensionless cover URL, /covers/{id}. Always populated for a valid product: whether a
+/// cover was actually acquired is resolved by nginx against the filesystem, which falls back
+/// to a placeholder when nothing is stored.
+///
+/// Note for structured data: because this is unconditional, using it directly as the
+/// schema.org image property will assert a placeholder for coverless books. Omitting the
+/// property may be preferable there - see CoverUrlBuilder.
+/// </param>
 /// <param name="Category">Primary category.</param>
 /// <param name="Offers">Live offers, cheapest eligible first.</param>
 /// <param name="Aggregate">Structured-data aggregate, or null when there are no offers.</param>

@@ -27,9 +27,14 @@ internal static class StorefrontProjection
     /// WebP later) are selected by nginx through Accept-header content
     /// negotiation, so naming ".jpg" here would pin every visitor to one format
     /// and defeat the negotiation entirely.
+    ///
+    /// Keyed on the core product id to match TBS.Web.Api's CoverUrlBuilder and the
+    /// storage layout, which shards on that id. The variant is explicit in the path because
+    /// Accept negotiation selects format, not size. Emitted unconditionally: whether a cover
+    /// was actually acquired is resolved by nginx against the filesystem.
     /// </summary>
-    public static string? CoverUrl(MerchantProduct product) =>
-        string.IsNullOrWhiteSpace(product.Gtin) ? null : $"/covers/{product.Gtin}";
+    public static string? CoverUrl(MerchantProduct product, int coreProductId, string variant) =>
+        coreProductId > 0 ? $"/covers/{coreProductId:x8}/{variant}" : null;
 
     /// <summary>
     /// The affiliate redirect path. Contains no click id: per ADR-0012 the id
@@ -53,7 +58,7 @@ internal static class StorefrontProjection
             Slug: slug,
             Title: product.Title,
             Author: AuthorFrom(product) ?? string.Empty,
-            ImageUrl: CoverUrl(product),
+            ImageUrl: CoverUrl(product, coreProductId, "card"),
             FromPrice: EffectivePrice(product),
             PriceDropped: product.SalePrice is not null && product.SalePrice < product.Price,
             OfferCount: 1);
@@ -83,7 +88,7 @@ internal static class StorefrontProjection
             Publisher: PublisherFrom(product) ?? product.Brand,
             Isbn: product.Gtin,
             Description: product.Description,
-            ImageUrl: CoverUrl(product),
+            ImageUrl: CoverUrl(product, coreProductId, "detail"),
             Category: product.ProductType,
             Offers: [offer],
             Aggregate: new AggregateOfferDto(
